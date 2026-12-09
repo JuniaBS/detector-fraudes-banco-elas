@@ -2,6 +2,7 @@ package br.com.bancoelas.controller;
 
 import br.com.bancoelas.dto.ChatRequest;
 import br.com.bancoelas.dto.ChatResponse;
+import br.com.bancoelas.service.AcessoService;
 import br.com.bancoelas.service.ChatService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,14 +21,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class ChatController {
 
     private final ChatService chatService;
+    private final AcessoService acessoService;
 
-    public ChatController(ChatService chatService) {
+    public ChatController(ChatService chatService, AcessoService acessoService) {
         this.chatService = chatService;
+        this.acessoService = acessoService;
     }
 
     @PostMapping
     @Operation(summary = "Enviar mensagem para a assistente Elô")
     public ChatResponse conversar(@RequestBody @Valid ChatRequest request) {
-        return chatService.conversar(request);
+        return chatService.conversar(request, acessoService.contextoAtual());
     }
 }
