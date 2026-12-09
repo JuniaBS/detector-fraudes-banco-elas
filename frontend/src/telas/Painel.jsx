@@ -6,7 +6,7 @@ import { STATUS_TRANSACAO, emReais } from '../formato'
 const SUSPEITAS = new Set(['EM_ANALISE', 'BLOQUEADA'])
 
 /** 💡 Painel antifraude: números do dia a dia e transações suspeitas por hora. */
-export default function Painel() {
+export default function Painel({ atualizacao }) {
   const [dados, setDados] = useState(null)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
@@ -20,7 +20,7 @@ export default function Painel() {
     return () => {
       ativo = false
     }
-  }, [versao])
+  }, [versao, atualizacao])
 
   async function simularGolpe() {
     setErro('')

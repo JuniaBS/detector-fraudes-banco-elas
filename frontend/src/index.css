@@ -1555,7 +1555,25 @@ select {
   font-size: 0.95rem;
 }
 
+.elo-msg p + p,
+.elo-msg p + ol,
+.elo-msg p + ul,
+.elo-msg ol + p,
+.elo-msg ul + p {
+  margin-top: 8px;
+}
+
+.elo-msg ol,
+.elo-msg ul {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .elo-msg-elo {
+  white-space: normal;
   align-self: flex-start;
   background: var(--superficie);
   border-bottom-left-radius: 4px;

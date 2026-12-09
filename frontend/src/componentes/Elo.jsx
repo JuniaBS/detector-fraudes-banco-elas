@@ -15,6 +15,47 @@ const BOAS_VINDAS = {
   texto: 'Oi! Eu sou a Elô, assistente do Banco Elas. Posso explicar uma transação em análise, confirmar se foi você ou te ajudar se algo estiver errado.',
 }
 
+/** Formatação simples das respostas: **negrito**, listas com "-" ou "1." e parágrafos. Sem HTML vindo do modelo. */
+function TextoFormatado({ texto }) {
+  const blocos = texto.replace(/\r/g, '').split(/\n{2,}/)
+  return blocos.map((bloco, i) => {
+    const linhas = bloco.split('\n').filter((l) => l.trim())
+    const ehLista = linhas.length > 0 && linhas.every((l) => /^\s*([-*•]|\d+[.)])\s+/.test(l))
+    if (ehLista) {
+      const numerada = /^\s*\d/.test(linhas[0])
+      const Lista = numerada ? 'ol' : 'ul'
+      return (
+        <Lista key={i}>
+          {linhas.map((l, j) => (
+            <li key={j}>{comNegrito(l.replace(/^\s*([-*•]|\d+[.)])\s+/, ''))}</li>
+          ))}
+        </Lista>
+      )
+    }
+    return (
+      <p key={i}>
+        {linhas.map((l, j) => (
+          <span key={j}>
+            {j > 0 && <br />}
+            {comNegrito(l.replace(/^#+\s*/, ''))}
+          </span>
+        ))}
+      </p>
+    )
+  })
+}
+
+function comNegrito(linha) {
+  return linha.split(/(\*\*[^*]+\*\*)/g).flatMap((parte, i) => {
+    if (parte.startsWith('**') && parte.endsWith('**') && parte.length > 4) return <strong key={i}>{parte.slice(2, -2)}</strong>
+    return parte.split(/(\*[^*\s][^*]*\*)/g).map((trecho, j) => {
+      if (trecho.startsWith('*') && trecho.endsWith('*') && trecho.length > 2) return <em key={`${i}-${j}`}>{trecho.slice(1, -1)}</em>
+      // asterisco que sobrou colado ao texto (itálico aberto em volta de um negrito): some
+      return trecho === '*' ? '' : trecho.replace(/\*(?=\S)|(?<=\S)\*/g, '')
+    })
+  })
+}
+
 /** O conversaId é gerado uma vez por usuária e fica no localStorage (a memória da Elô usa ele). */
 function conversaDe(email) {
   const chave = `bancoElas:conversa:${email}`
@@ -26,7 +67,7 @@ function conversaDe(email) {
   return id
 }
 
-export default function Elo({ sessao, aberta, aoAbrir, aoFechar, pergunta, aoUsarPergunta }) {
+export default function Elo({ sessao, aberta, aoAbrir, aoFechar, pergunta, aoUsarPergunta, aoResponder }) {
   const [mensagens, setMensagens] = useState([BOAS_VINDAS])
   const [texto, setTexto] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -50,6 +91,7 @@ export default function Elo({ sessao, aberta, aoAbrir, aoFechar, pergunta, aoUsa
     try {
       const { dados } = await post('/api/chat', { conversaId: conversaDe(sessao.email), mensagem: limpo })
       setMensagens((m) => [...m, { autora: 'elo', texto: dados.resposta }])
+      aoResponder?.()
     } catch (falha) {
       setMensagens((m) => [...m, { autora: 'erro', texto: falha.message }])
     } finally {
@@ -95,9 +137,9 @@ export default function Elo({ sessao, aberta, aoAbrir, aoFechar, pergunta, aoUsa
 
       <div className="elo-mensagens" aria-live="polite">
         {mensagens.map((m, i) => (
-          <p key={i} className={`elo-msg elo-msg-${m.autora}`}>
-            {m.texto}
-          </p>
+          <div key={i} className={`elo-msg elo-msg-${m.autora}`}>
+            {m.autora === 'elo' ? <TextoFormatado texto={m.texto} /> : m.texto}
+          </div>
         ))}
         {enviando && (
           <p className="elo-msg elo-msg-elo elo-digitando" aria-label="A Elô está escrevendo">

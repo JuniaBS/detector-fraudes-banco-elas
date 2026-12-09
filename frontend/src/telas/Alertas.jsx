@@ -10,7 +10,7 @@ const FILTROS = [
 ]
 
 /** Painel da analista: alertas do modelo com os botões confirmar fraude / liberar. */
-export default function Alertas() {
+export default function Alertas({ atualizacao }) {
   const [filtro, setFiltro] = useState('PENDENTE')
   const [alertas, setAlertas] = useState(null)
   const [erro, setErro] = useState('')
@@ -26,7 +26,7 @@ export default function Alertas() {
     return () => {
       ativo = false
     }
-  }, [filtro, versao])
+  }, [filtro, versao, atualizacao])
 
   async function decidir(alerta, acao) {
     setOcupado(alerta.id)

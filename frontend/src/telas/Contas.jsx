@@ -14,7 +14,7 @@ import {
 const NOME_CATEGORIA = Object.fromEntries(CATEGORIAS)
 
 /** Contas e extrato. A cliente vê só as suas; a admin vê todas e escolhe uma. */
-export default function Contas({ sessao, aoFalarComElo }) {
+export default function Contas({ sessao, aoFalarComElo, atualizacao }) {
   const [contas, setContas] = useState(null)
   const [selecionadaId, setSelecionadaId] = useState(null)
   const [extrato, setExtrato] = useState(null)
@@ -39,7 +39,7 @@ export default function Contas({ sessao, aoFalarComElo }) {
     return () => {
       ativo = false
     }
-  }, [versao])
+  }, [versao, atualizacao])
 
   useEffect(() => {
     if (selecionadaId == null) return undefined
@@ -50,7 +50,7 @@ export default function Contas({ sessao, aoFalarComElo }) {
     return () => {
       ativo = false
     }
-  }, [selecionadaId, versao])
+  }, [selecionadaId, versao, atualizacao])
 
   async function simularGolpe(conta) {
     setErro('')

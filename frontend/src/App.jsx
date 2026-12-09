@@ -27,6 +27,9 @@ export default function App() {
   const [aba, setAba] = useState(null)
   const [eloAberta, setEloAberta] = useState(false)
   const [perguntaElo, setPerguntaElo] = useState(null)
+  // A Elô pode liberar ou bloquear algo pelo chat: depois de cada resposta, as telas recarregam os dados.
+  const [atualizacao, setAtualizacao] = useState(0)
+  const aposResposta = useCallback(() => setAtualizacao((n) => n + 1), [])
 
   const sair = useCallback(() => {
     apagarSessao()
@@ -86,7 +89,7 @@ export default function App() {
       </header>
 
       <main className="conteudo">
-        <Tela key={atual} sessao={sessao} aoFalarComElo={falarComElo} />
+        <Tela key={atual} sessao={sessao} aoFalarComElo={falarComElo} atualizacao={atualizacao} />
       </main>
 
       <Elo
@@ -97,6 +100,7 @@ export default function App() {
         aoFechar={() => setEloAberta(false)}
         pergunta={perguntaElo}
         aoUsarPergunta={usarPergunta}
+        aoResponder={aposResposta}
       />
     </div>
   )
