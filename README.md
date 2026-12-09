@@ -106,6 +106,7 @@ $env:GROQ_API_KEY="sua-chave-do-groq"                              # opcional: s
 |----------|----------|--------|
 | `JWT_SECRET` | Assinar os tokens de login (32+ caracteres) | **obrigatória** |
 | `GROQ_API_KEY` | Assistente Elô | vazia (Elô avisa que está sem chave) |
+| `GROQ_MODELO` | Modelo do Groq usado pela Elô | `openai/gpt-oss-120b` |
 | `ML_API_URL` | Endereço da API Python | `http://localhost:8000` |
 | `CORS_ORIGENS` | Endereços do front liberados | `http://localhost:5173,...` |
 | `APP_FUSO_HORARIO` | Fuso da Madrugada Protegida | `America/Sao_Paulo` |
