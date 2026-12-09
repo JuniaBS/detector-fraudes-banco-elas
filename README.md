@@ -93,7 +93,9 @@ Como uma transferência é processada:
 
 ### 1. Variáveis de ambiente
 
-As chaves ficam **só em variáveis de ambiente** (veja `.env.example`). No PowerShell, para a sessão atual:
+O jeito mais fácil: copie `.env.example` para `.env` (na raiz do projeto) e preencha. O backend lê esse arquivo sozinho, e o `.env` nunca vai para o GitHub (está no `.gitignore`).
+
+Ou, se preferir, use variáveis de ambiente (elas valem por cima do `.env`). No PowerShell, para a sessão atual:
 
 ```powershell
 $env:JWT_SECRET="um-texto-aleatorio-com-pelo-menos-32-caracteres"   # obrigatório
