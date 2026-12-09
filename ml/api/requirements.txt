@@ -1,0 +1,10 @@
+# API do modelo de fraude (Parte 3)
+# Subir:  uvicorn main:app --port 8000   (dentro da pasta ml/api)
+# scikit-learn/pandas/numpy/joblib nas MESMAS versões do notebook,
+# senão o modelo_fraude.joblib pode não carregar.
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+joblib==1.6.0
+numpy==2.4.6
+pandas==3.1.1
+scikit-learn==1.9.1
