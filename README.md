@@ -47,6 +47,8 @@ As fraudes se concentram durante a madrugada, principalmente entre 0h e 4h, com 
 │   │   └── config/                # Swagger, CORS, dados iniciais
 │   ├── Dockerfile                 # Imagem para o deploy
 │   └── mvnw / mvnw.cmd            # Maven Wrapper (não precisa instalar o Maven)
+├── frontend/                      # Front React + Vite (telas da cliente e da analista, chat com a Elô)
+│   └── src/                       # telas/, componentes/, api.js (URL da API numa constante só)
 ├── ml/
 │   ├── api/                       # API FastAPI do modelo (POST /prever) + requirements.txt
 │   ├── Dockerfile                 # Imagem da API do modelo para o deploy
@@ -59,7 +61,7 @@ As fraudes se concentram durante a madrugada, principalmente entre 0h e 4h, com 
 │   └── CONTRATO-API.md            # Endpoints e JSONs combinados com o front
 ├── CONTRIBUTING.md                # Como rodar, fluxo do Git e padrão de código
 ├── .env.example                   # Variáveis de ambiente (copiar para .env)
-├── render.yaml                    # Deploy no Render (backend + ML + PostgreSQL)
+├── render.yaml                    # Deploy no Render (front + backend + ML + PostgreSQL)
 ├── requirements.txt               # Bibliotecas Python do notebook
 └── README.md
 ```
@@ -135,7 +137,21 @@ cd backend
 
 ### 4. Front
 
-Parte 6. A API já libera CORS para `http://localhost:5173`, `http://localhost:3000` e `http://127.0.0.1:5500`. Os JSONs estão em [`docs/CONTRATO-API.md`](docs/CONTRATO-API.md).
+Precisa do [Node.js](https://nodejs.org) 20 ou mais novo. Com o backend rodando:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Abra http://localhost:5173 e use os botões de **acesso rápido** da tela de login. O endereço da API fica em `src/api.js`; para apontar para outro backend, crie `frontend/.env` com `VITE_API_URL=https://sua-api` (modelo em `frontend/.env.example`).
+
+| Perfil | Telas |
+|--------|-------|
+| Cliente | Saldo e extrato · Pix/TED/depósito/saque · "Por que fui barrada?" · Madrugada Protegida · "Estou sofrendo um golpe" · Elô |
+| Analista | Alertas (confirmar fraude / liberar) · Painel antifraude com gráfico de suspeitas por hora · Simular golpe |
+| Admin | Todas as contas + as telas da analista |
 
 ### 👩 Usuárias de teste (criadas ao subir com o banco vazio)
 
@@ -148,7 +164,9 @@ Parte 6. A API já libera CORS para `http://localhost:5173`, `http://localhost:3
 
 ### 🎬 Roteiro da demonstração
 
-1. **Simular golpe:** `POST /api/demo/simular-golpe` (sem login). Cria um Pix às 2h15 da conta da Maria para uma conta criada agora, com 90% do saldo, categoria "família" (golpe do falso parente). O modelo devolve **0,48**, a transação fica **EM_ANALISE** e a resposta mostra os 4 motivos.
+Tudo isso tem botão no front; abaixo, as rotas para quem preferir o Swagger.
+
+1. **Simular golpe:** botão "Simular golpe" (tela da Maria ou painel da analista) ou `POST /api/demo/simular-golpe` (sem login). Cria um Pix às 2h15 da conta da Maria para uma conta criada agora, com 90% do saldo, categoria "família" (golpe do falso parente). O modelo devolve **0,48**, a transação fica **EM_ANALISE** e a resposta mostra os 4 motivos.
 2. **Painel da analista:** login como `analista@bancoelas.com` → `GET /api/alertas?status=PENDENTE` → `POST /api/alertas/{id}/confirmar` ou `/liberar`.
 3. **Elô ("Foi você?"):** login como Maria → `POST /api/chat` perguntando "por que minha transferência ficou em análise?". A Elô consulta a transação, explica os motivos e pergunta se foi ela.
 4. **Estou sofrendo um golpe:** `POST /api/contas/1/emergencia` como Maria → conta e transações em análise **BLOQUEADAS** + próximos passos (B.O., MED do Pix em até 80 dias).
@@ -156,7 +174,10 @@ Parte 6. A API já libera CORS para `http://localhost:5173`, `http://localhost:3
 
 ### ☁️ Deploy
 
-O arquivo [`render.yaml`](render.yaml) descreve o deploy no Render (API Java + API Python + PostgreSQL), com um `Dockerfile` em `backend/` e outro em `ml/`. Depois do primeiro deploy, preencha `ML_API_URL`, `GROQ_API_KEY` e `CORS_ORIGENS` no painel do serviço `bancoelas-api`.
+O arquivo [`render.yaml`](render.yaml) descreve o deploy no Render (front estático + API Java + API Python + PostgreSQL), com um `Dockerfile` em `backend/` e outro em `ml/`. Depois do primeiro deploy, preencha no painel:
+
+- `bancoelas-api`: `ML_API_URL` (URL do `bancoelas-ml`), `GROQ_API_KEY` e `CORS_ORIGENS` (URL do `bancoelas-front`);
+- `bancoelas-front`: `VITE_API_URL` (URL do `bancoelas-api`) e mande fazer um novo deploy do front.
 
 ---
 
@@ -295,4 +316,7 @@ colunas = joblib.load("ml/colunas.joblib")
 ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
 ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
 
-> O front ainda será definido pela Parte 6; quando a tecnologia for escolhida, acrescente o selo aqui.
+**Front**
+
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)

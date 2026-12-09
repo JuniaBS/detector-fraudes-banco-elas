@@ -160,7 +160,7 @@ Atalho: `POST /api/emergencia/bloquear-conta` (CLIENTE) bloqueia todas as contas
 
 ```json
 // POST /api/transacoes
-//   TRANSFERENCIA: contaOrigemId + contaDestinoId, modalidade PIX (padrão) ou TED
+//   TRANSFERENCIA: contaOrigemId + contaDestinoId (ou contaDestinoNumero), modalidade PIX (padrão) ou TED
 //   DEPOSITO: só contaDestinoId · SAQUE: só contaOrigemId
 { "contaOrigemId": 1, "contaDestinoId": 2, "tipo": "TRANSFERENCIA",
   "modalidade": "PIX", "categoria": "OUTROS", "valor": 4800.00, "descricao": "opcional" }
@@ -177,6 +177,9 @@ Atalho: `POST /api/emergencia/bloquear-conta` (CLIENTE) bloqueia todas as contas
   "descricao": null,
   "mensagem": "Transação retida para análise de segurança. Nenhum valor saiu da sua conta." }
 ```
+
+> No Pix, a cliente não enxerga o id das contas de outras pessoas: o front manda `"contaDestinoNumero": "10002-2"`
+> no lugar de `contaDestinoId`. Número que não existe devolve **404**.
 
 > 💡 `motivos` é a resposta para **"Por que fui barrada?"**: o front mostra a lista e a assistente lê a mesma lista. Vem vazia quando a transação é aprovada. `probabilidadeFraude` é `null` em depósitos e saques (só transferências passam pelo modelo).
 
