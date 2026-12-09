@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { post, salvarSessao } from '../api'
-import { Aviso, Logo } from '../componentes/Basicos'
+import { Aviso, BotaoTema, Logo } from '../componentes/Basicos'
 
 // Usuárias criadas pelos dados iniciais do backend (README): atalho para a apresentação.
 const USUARIAS_DEMO = [
@@ -35,8 +35,10 @@ export default function Login({ aoEntrar }) {
 
   return (
     <div className="login">
+      <div className="faixa-cores faixa-cores-fixa" aria-hidden="true" />
+      <BotaoTema className="botao-tema-login" />
       <section className="login-marca">
-        <Logo claro />
+        <Logo />
         <div>
           <h1>Seu dinheiro protegido antes de sair da conta.</h1>
           <p>

@@ -145,7 +145,7 @@ npm install
 npm run dev
 ```
 
-Abra http://localhost:5173 e use os botões de **acesso rápido** da tela de login. O endereço da API fica em `src/api.js`; para apontar para outro backend, crie `frontend/.env` com `VITE_API_URL=https://sua-api` (modelo em `frontend/.env.example`).
+Abra http://localhost:5173 e use os botões de **acesso rápido** da tela de login. O botão ☾/☀ no topo troca entre o tema claro e o escuro (a escolha fica salva no navegador). O endereço da API fica em `src/api.js`; para apontar para outro backend, crie `frontend/.env` com `VITE_API_URL=https://sua-api` (modelo em `frontend/.env.example`).
 
 | Perfil | Telas |
 |--------|-------|

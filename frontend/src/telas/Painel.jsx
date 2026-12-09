@@ -111,7 +111,7 @@ function Numero({ rotulo, valor, detalhe, destaque }) {
 
 const LARGURA = 640
 const ALTURA = 220
-const MARGEM = { topo: 26, direita: 8, baixo: 28, esquerda: 32 }
+const MARGEM = { topo: 16, direita: 8, baixo: 28, esquerda: 32 }
 
 /** Barras: transações suspeitas por hora do dia. Uma série só, com tooltip e tabela. */
 function SuspeitasPorHora({ transacoes }) {
@@ -141,6 +141,16 @@ function SuspeitasPorHora({ transacoes }) {
         <div>
           <h2>Suspeitas por hora do dia</h2>
           <p className="texto-suave texto-pequeno">Transferências em análise ou bloqueadas, pela hora em que foram feitas.</p>
+          <ul className="legenda">
+            <li>
+              <span className="legenda-cor madrugada" aria-hidden="true" />
+              Madrugada (0h–4h)
+            </li>
+            <li>
+              <span className="legenda-cor" aria-hidden="true" />
+              Demais horários
+            </li>
+          </ul>
         </div>
         <button type="button" className="botao botao-contorno botao-pequeno" onClick={() => setVerTabela((v) => !v)}>
           {verTabela ? 'Ver gráfico' : 'Ver tabela'}
@@ -178,9 +188,6 @@ function SuspeitasPorHora({ transacoes }) {
               height={alturaUtil}
               className="grafico-madrugada"
             />
-            <text x={MARGEM.esquerda + 4} y={MARGEM.topo - 8} className="grafico-anotacao">
-              Madrugada (0h–4h)
-            </text>
             {marcas.map((v) => (
               <g key={v}>
                 <line x1={MARGEM.esquerda} x2={LARGURA - MARGEM.direita} y1={y(v)} y2={y(v)} className="grafico-grade" />
@@ -205,7 +212,7 @@ function SuspeitasPorHora({ transacoes }) {
                   {h.total > 0 && (
                     <path
                       d={barraArredondada(x, y(h.total), larguraBarra, altura)}
-                      className={`grafico-barra ${focada?.hora === h.hora ? 'focada' : ''}`}
+                      className={`grafico-barra ${h.hora < 4 ? 'madrugada' : ''} ${focada?.hora === h.hora ? 'focada' : ''}`}
                     />
                   )}
                   {h.hora % 3 === 0 && (

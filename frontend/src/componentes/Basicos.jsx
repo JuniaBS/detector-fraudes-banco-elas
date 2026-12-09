@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { aplicarTema } from '../tema'
 
 /** Selo de status: sempre ícone + texto, nunca só a cor. */
 export function Selo({ status, mapa }) {
@@ -14,18 +15,40 @@ export function Selo({ status, mapa }) {
 export function Logo({ claro = false }) {
   return (
     <span className={`logo ${claro ? 'logo-claro' : ''}`}>
-      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-        <rect width="32" height="32" rx="9" fill="var(--amarelo)" />
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
         <path
-          d="M16 6.5 8.5 9.6v6.1c0 4.6 3.1 8.6 7.5 9.8 4.4-1.2 7.5-5.2 7.5-9.8V9.6z"
-          fill="var(--verde-escuro)"
+          d="M16 2.5 4.5 7v8.3c0 6.6 4.8 12.4 11.5 14.2 6.7-1.8 11.5-7.6 11.5-14.2V7z"
+          fill="#2fc4ad"
+          stroke="#0f1b1b"
+          strokeWidth="2"
+          strokeLinejoin="round"
         />
-        <path d="m12.4 16.2 2.6 2.6 4.8-5.2" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="m10.5 15.8 4 4 7.2-8" fill="none" stroke="#0f1b1b" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span>
         Banco <strong>Elas</strong>
       </span>
     </span>
+  )
+}
+
+/** Alterna entre o tema claro e o escuro (a escolha fica salva no navegador). */
+export function BotaoTema({ className = '' }) {
+  const [tema, setTema] = useState(() => document.documentElement.dataset.tema || 'claro')
+  const proximo = tema === 'escuro' ? 'claro' : 'escuro'
+  return (
+    <button
+      type="button"
+      className={`botao-tema ${className}`}
+      onClick={() => {
+        aplicarTema(proximo, { salvar: true })
+        setTema(proximo)
+      }}
+      aria-label={`Usar tema ${proximo}`}
+      title={`Usar tema ${proximo}`}
+    >
+      <span aria-hidden="true">{tema === 'escuro' ? '☀' : '☾'}</span>
+    </button>
   )
 }
 

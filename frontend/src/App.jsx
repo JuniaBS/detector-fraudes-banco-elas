@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { apagarSessao, lerSessao, quandoSessaoExpirar } from './api'
-import { Logo } from './componentes/Basicos'
+import { BotaoTema, Logo } from './componentes/Basicos'
 import Elo from './componentes/Elo'
 import Alertas from './telas/Alertas'
 import Contas from './telas/Contas'
@@ -54,6 +54,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="topo">
+        <div className="faixa-cores" aria-hidden="true" />
         <div className="topo-conteudo">
           <Logo claro />
           {abas.length > 1 && (
@@ -76,6 +77,7 @@ export default function App() {
               {sessao.nome}
               <small>{NOME_PERFIL[sessao.perfil] ?? sessao.perfil}</small>
             </span>
+            <BotaoTema />
             <button type="button" className="botao botao-claro botao-pequeno" onClick={sair}>
               Sair
             </button>

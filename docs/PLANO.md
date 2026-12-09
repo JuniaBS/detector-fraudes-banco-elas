@@ -327,7 +327,7 @@ Copie o molde da `Conta`: model → dto → repository → service → controlle
 
 ### Parte 6: Front
 
-React + Vite (estrutura da Belinessa), cores verde e amarelo. Todas as telas usam a API real.
+React + Vite (estrutura da Belinessa), com a paleta da identidade visual (verde-água, amarelo e azul) e tema claro e escuro. Todas as telas usam a API real.
 
 **⭐ Bônus: Front**
 - [x] Tela de **login** (guarda o token)
