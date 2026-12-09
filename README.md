@@ -18,7 +18,6 @@
 - [Elô, a assistente virtual](#-elô-a-assistente-virtual)
 - [Segurança e perfis](#-segurança-e-perfis)
 - [Como rodar](#-como-rodar)
-- [Roteiro da demonstração](#-roteiro-da-demonstração)
 - [Testes](#-testes)
 - [Deploy](#️-deploy)
 - [Tecnologias](#️-tecnologias)
@@ -278,14 +277,6 @@ Abra `ml/projeto.ipynb` no VS Code (extensões *Python* e *Jupyter*), escolha o 
 > Se o `pip` der erro de certificado (`CERTIFICATE_VERIFY_FAILED`), use `pip install --use-feature=truststore -r requirements.txt`.
 
 </details>
-
-## 🎬 Roteiro da demonstração
-
-1. **Golpe:** entre como **Maria** e clique em **Simular golpe**. Um Pix às 2h15, de 90% do saldo, para uma conta criada agora (o golpe do falso parente). O modelo calcula **48%** de risco, a transação fica **em análise** e aparece o **"Por que fui barrada?"**.
-2. **Elô:** pergunte *"por que minha transação ficou em análise?"*. Ela consulta a transação, explica os motivos e pergunta se foi a Maria. Respondendo *"fui eu"*, ela libera.
-3. **Analista:** simule outro golpe, entre como **Bia** e, em **Alertas**, confirme a fraude ou libere a transação. Em **Painel antifraude**, aparece o pico de suspeitas na madrugada.
-4. **Emergência:** entre como **Ana** e clique em **Estou sofrendo um golpe**. A conta e as transações em análise são bloqueadas, e a tela mostra os próximos passos.
-5. **Madrugada Protegida:** entre 0h e 4h, um Pix acima do limite é recusado na hora; o limite é ajustado pelo botão 🌙.
 
 ## 🧪 Testes
 
