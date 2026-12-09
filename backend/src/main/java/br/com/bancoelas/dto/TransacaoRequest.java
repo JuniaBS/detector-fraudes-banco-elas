@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 /**
  * Pedido de transação (POST /api/transacoes).
  * DEPOSITO usa só contaDestinoId · SAQUE usa só contaOrigemId · TRANSFERENCIA usa as duas.
+ * Na transferência, o destino pode vir pelo número (contaDestinoNumero), como o front faz no Pix:
+ * a cliente não enxerga as contas das outras pessoas, então não sabe o id delas.
  */
 public record TransacaoRequest(
 
@@ -42,6 +44,15 @@ public record TransacaoRequest(
 
         @Schema(example = "Presente de aniversário")
         @Size(max = 255, message = "A descrição deve ter no máximo 255 caracteres")
-        String descricao
+        String descricao,
+
+        @Schema(example = "10002-2", description = "Alternativa ao contaDestinoId: número da conta de destino")
+        @Size(max = 20, message = "O número da conta deve ter no máximo 20 caracteres")
+        String contaDestinoNumero
 ) {
+
+    public TransacaoRequest(Long contaOrigemId, Long contaDestinoId, TipoTransacao tipo, Modalidade modalidade,
+                            Categoria categoria, BigDecimal valor, String descricao) {
+        this(contaOrigemId, contaDestinoId, tipo, modalidade, categoria, valor, descricao, null);
+    }
 }

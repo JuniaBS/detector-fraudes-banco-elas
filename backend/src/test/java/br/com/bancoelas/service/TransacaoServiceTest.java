@@ -87,6 +87,31 @@ class TransacaoServiceTest {
     }
 
     @Test
+    @DisplayName("Transferência aceita o número da conta de destino no lugar do id")
+    void transferenciaPeloNumeroDoDestino() {
+        when(contaRepo.findByNumero("10002-2")).thenReturn(Optional.of(destino));
+        TransacaoRequest r = new TransacaoRequest(1L, null, TipoTransacao.TRANSFERENCIA, Modalidade.PIX, null,
+                new BigDecimal("100.00"), null, " 10002-2 ");
+
+        Transacao t = service.realizar(r, TARDE);
+
+        assertThat(t.getStatus()).isEqualTo(StatusTransacao.APROVADA);
+        assertThat(destino.getSaldo()).isEqualByComparingTo("200.00");
+    }
+
+    @Test
+    @DisplayName("Número de destino inexistente devolve 404")
+    void numeroDoDestinoInexistente() {
+        when(contaRepo.findByNumero("99999-9")).thenReturn(Optional.empty());
+        TransacaoRequest r = new TransacaoRequest(1L, null, TipoTransacao.TRANSFERENCIA, Modalidade.PIX, null,
+                new BigDecimal("100.00"), null, "99999-9");
+
+        assertThatThrownBy(() -> service.realizar(r, TARDE))
+                .isInstanceOf(RecursoNaoEncontradoException.class)
+                .hasMessageContaining("99999-9");
+    }
+
+    @Test
     @DisplayName("Depósito soma no saldo e não passa pelo modelo")
     void deposito() {
         TransacaoRequest r = new TransacaoRequest(null, 2L, TipoTransacao.DEPOSITO, null, null, new BigDecimal("50.00"), null);
