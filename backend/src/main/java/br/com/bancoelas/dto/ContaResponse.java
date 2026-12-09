@@ -17,7 +17,9 @@ public record ContaResponse(
         TipoConta tipo,
         BigDecimal saldo,
         StatusConta status,
-        LocalDateTime dataCriacao
+        LocalDateTime dataCriacao,
+        ClienteResumo cliente,
+        BigDecimal limitePixNoturno
 ) {
 
     public static ContaResponse de(Conta conta) {
@@ -27,7 +29,9 @@ public record ContaResponse(
                 conta.getTipo(),
                 conta.getSaldo(),
                 conta.getStatus(),
-                conta.getDataCriacao()
+                conta.getDataCriacao(),
+                ClienteResumo.de(conta.getCliente()),
+                conta.getLimitePixNoturno()
         );
     }
 }

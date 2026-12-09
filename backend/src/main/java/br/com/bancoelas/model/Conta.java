@@ -16,15 +16,14 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * MOLDE de entidade: copie este formato para Cliente, Transacao, AlertaFraude...
- *
- * Parte 2 vai ligar a conta à cliente dona dela:
- *   @ManyToOne(optional = false) @JoinColumn(name = "cliente_id")
- *   private Cliente cliente;
+ * MOLDE de entidade: copie este formato para novas entidades.
  */
 @Entity
 @Table(name = "contas")
 public class Conta {
+
+    /** Limite padrão do Modo Madrugada Protegida (Pix entre 0h e 4h). */
+    public static final BigDecimal LIMITE_PIX_NOTURNO_PADRAO = new BigDecimal("1000.00");
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,9 +48,13 @@ public class Conta {
     @Column(name = "data_criacao", nullable = false, updatable = false)
     private LocalDateTime dataCriacao;
 
-        @ManyToOne
+    @ManyToOne
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
+
+    /** Modo Madrugada Protegida: limite de Pix entre 0h e 4h (regra 10). */
+    @Column(name = "limite_pix_noturno", precision = 15, scale = 2)
+    private BigDecimal limitePixNoturno = LIMITE_PIX_NOTURNO_PADRAO;
 
     /** Construtor vazio exigido pelo JPA. */
     protected Conta() {
@@ -64,6 +67,11 @@ public class Conta {
         this.status = StatusConta.ATIVA;
     }
 
+    public Conta(String numero, TipoConta tipo, BigDecimal saldo, Cliente cliente) {
+        this(numero, tipo, saldo);
+        this.cliente = cliente;
+    }
+
     @PrePersist
     void aoCriar() {
         if (dataCriacao == null) {
@@ -71,6 +79,9 @@ public class Conta {
         }
         if (status == null) {
             status = StatusConta.ATIVA;
+        }
+        if (limitePixNoturno == null) {
+            limitePixNoturno = LIMITE_PIX_NOTURNO_PADRAO;
         }
     }
 
@@ -80,6 +91,11 @@ public class Conta {
 
     public Long getId() {
         return id;
+    }
+
+    /** Usado nos testes, para simular uma conta já salva. */
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public String getNumero() {
@@ -114,12 +130,24 @@ public class Conta {
         return dataCriacao;
     }
 
-        public Cliente getCliente() {
+    /** Só para dados de exemplo e testes (contas antigas x contas recém-criadas). */
+    public void setDataCriacao(LocalDateTime dataCriacao) {
+        this.dataCriacao = dataCriacao;
+    }
+
+    public Cliente getCliente() {
         return cliente;
     }
 
     public void setCliente(Cliente cliente) {
         this.cliente = cliente;
     }
-    
+
+    public BigDecimal getLimitePixNoturno() {
+        return limitePixNoturno == null ? LIMITE_PIX_NOTURNO_PADRAO : limitePixNoturno;
+    }
+
+    public void setLimitePixNoturno(BigDecimal limitePixNoturno) {
+        this.limitePixNoturno = limitePixNoturno;
+    }
 }

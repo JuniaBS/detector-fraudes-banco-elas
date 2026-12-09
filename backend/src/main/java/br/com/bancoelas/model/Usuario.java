@@ -16,6 +16,10 @@ public class Usuario {
     @Column(nullable = false)
     private String senha;
 
+    /** Nome exibido no front (para CLIENTE, vem do cadastro da cliente). */
+    @Column(length = 100)
+    private String nome;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PerfilUsuario perfil;
@@ -45,6 +49,17 @@ public class Usuario {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getNome() {
+        if (nome != null && !nome.isBlank()) {
+            return nome;
+        }
+        return cliente != null ? cliente.getNome() : email;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
     public String getSenha() {

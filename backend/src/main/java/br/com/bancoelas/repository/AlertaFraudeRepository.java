@@ -9,7 +9,11 @@ import java.util.Optional;
 
 public interface AlertaFraudeRepository extends JpaRepository<AlertaFraude, Long> {
 
-    List<AlertaFraude> findByStatus(StatusAlerta status);
+    List<AlertaFraude> findByStatusOrderByDataHoraDesc(StatusAlerta status);
+
+    List<AlertaFraude> findAllByOrderByDataHoraDesc();
+
+    List<AlertaFraude> findByTransacaoContaOrigemIdOrderByDataHoraDesc(Long contaOrigemId);
 
     Optional<AlertaFraude> findByTransacaoId(Long transacaoId);
 }

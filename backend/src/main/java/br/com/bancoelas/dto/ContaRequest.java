@@ -29,6 +29,9 @@ public record ContaRequest(
         @NotNull(message = "O saldo inicial é obrigatório")
         @DecimalMin(value = "0.00", message = "O saldo inicial não pode ser negativo")
         @Digits(integer = 13, fraction = 2, message = "O saldo deve ter no máximo 2 casas decimais")
-        BigDecimal saldoInicial
+        BigDecimal saldoInicial,
+
+        @Schema(example = "1", description = "Id da cliente dona da conta")
+        Long clienteId
 ) {
 }
