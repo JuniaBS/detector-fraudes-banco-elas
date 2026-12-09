@@ -1,0 +1,45 @@
+# Deploy no Render (Blueprint): New > Blueprint > escolher este repositório.
+# Depois do primeiro deploy, preencha no painel do serviço bancoelas-api:
+#   ML_API_URL   = URL pública do serviço bancoelas-ml (ex.: https://bancoelas-ml.onrender.com)
+#   GROQ_API_KEY = chave do Groq (nunca no GitHub)
+#   CORS_ORIGENS = URL do front publicado
+databases:
+  - name: bancoelas-db
+    databaseName: bancoelas
+    plan: free
+
+services:
+  - type: web
+    name: bancoelas-ml
+    runtime: docker
+    rootDir: ml
+    plan: free
+    healthCheckPath: /saude
+
+  - type: web
+    name: bancoelas-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      - key: DB_HOST
+        fromDatabase: { name: bancoelas-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: bancoelas-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: bancoelas-db, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: bancoelas-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: bancoelas-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ML_API_URL
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: CORS_ORIGENS
+        sync: false

@@ -1,4 +1,3 @@
-
 package br.com.bancoelas.dto;
 
 import jakarta.validation.constraints.Email;

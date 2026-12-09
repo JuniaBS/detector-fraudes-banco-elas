@@ -1,8 +1,10 @@
 package br.com.bancoelas.dto;
 
 public record LoginResponse(
-    String email,
-    String perfil,
-    String token
+        String token,
+        String tipo,
+        String perfil,
+        String nome,
+        String email
 ) {
 }

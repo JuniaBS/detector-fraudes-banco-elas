@@ -1,4 +1,3 @@
-
 package br.com.bancoelas.config;
 
 import br.com.bancoelas.service.JwtService;
@@ -16,8 +15,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Lê o "Authorization: Bearer <token>" e autentica a requisição.
+ * Token inválido não autentica: se a rota for protegida, o RespostasSegurancaJson
+ * devolve 401 com a mensagem guardada aqui.
+ */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+
+    static final String ATRIBUTO_ERRO = "bancoelas.erroJwt";
 
     private final JwtService jwtService;
 
@@ -26,48 +32,27 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            FilterChain filterChain
-    ) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
 
         String authorizationHeader = request.getHeader("Authorization");
-
-        if (authorizationHeader == null ||
-                !authorizationHeader.startsWith("Bearer ")) {
-
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
         String token = authorizationHeader.substring(7);
-
         try {
             String email = jwtService.extrairEmail(token);
-
-            if (email != null &&
-                    SecurityContextHolder.getContext().getAuthentication() == null) {
-
+            if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 String perfil = jwtService.extrairPerfil(token);
-
                 var autenticacao = new UsernamePasswordAuthenticationToken(
-                        email,
-                        null,
-                        List.of(new SimpleGrantedAuthority("ROLE_" + perfil))
-                );
-
-                SecurityContextHolder.getContext()
-                        .setAuthentication(autenticacao);
+                        email, null, List.of(new SimpleGrantedAuthority("ROLE_" + perfil)));
+                SecurityContextHolder.getContext().setAuthentication(autenticacao);
             }
-
         } catch (JwtException | IllegalArgumentException e) {
             SecurityContextHolder.clearContext();
-            response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Token JWT inválido ou expirado"
-            );
-            return;
+            request.setAttribute(ATRIBUTO_ERRO, "Sessão expirada ou token inválido. Faça login novamente.");
         }
 
         filterChain.doFilter(request, response);

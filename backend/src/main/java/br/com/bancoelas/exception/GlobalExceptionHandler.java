@@ -7,6 +7,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -38,6 +40,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<ErroResponse> naoEncontrado(RecursoNaoEncontradoException ex, HttpServletRequest req) {
         return responder(HttpStatus.NOT_FOUND, ex.getMessage(), req);
+    }
+
+    /** Sem login, token inválido ou senha errada -> 401. */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErroResponse> naoAutenticado(AuthenticationException ex, HttpServletRequest req) {
+        return responder(HttpStatus.UNAUTHORIZED, ex.getMessage(), req);
+    }
+
+    /** Perfil sem permissão ou conta de outra cliente -> 403. */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErroResponse> semPermissao(AccessDeniedException ex, HttpServletRequest req) {
+        String mensagem = ex.getMessage() == null || ex.getMessage().equals("Access Denied")
+                ? "Seu perfil não tem permissão para esta ação."
+                : ex.getMessage();
+        return responder(HttpStatus.FORBIDDEN, mensagem, req);
     }
 
     /** @Valid falhou no DTO -> 400 com a lista de campos e o problema de cada um. */

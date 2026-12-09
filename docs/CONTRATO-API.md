@@ -1,11 +1,11 @@
 # 📜 Contrato da API
 
 Este documento é a referência combinada entre o backend e o front: quais endpoints existem e qual JSON cada um recebe e devolve.
-O front (Parte 6) pode criar dados falsos (mocks) **exatamente** neste formato e trocar pela API real depois.
+**Tudo abaixo já está implementado** (✅) e coberto por testes. Mudou um campo? Atualize este arquivo no mesmo PR.
 
 - Base local: `http://localhost:8080`
-- Swagger (sempre atualizado com o que já existe): `http://localhost:8080/swagger-ui.html`
-- Legenda: ✅ já existe · ⬜ a fazer (parte responsável entre parênteses)
+- Swagger (sempre atualizado): `http://localhost:8080/swagger-ui.html` (botão **Authorize**: cole só o token)
+- Depois do login, envie em todas as chamadas: `Authorization: Bearer <token>`
 
 ---
 
@@ -17,16 +17,16 @@ O front (Parte 6) pode criar dados falsos (mocks) **exatamente** neste formato e
   "status": 400,
   "erro": "Bad Request",
   "mensagem": "Dados inválidos. Verifique os campos informados.",
-  "caminho": "/api/contas",
-  "campos": { "numero": "O número da conta é obrigatório" }
+  "caminho": "/api/transacoes",
+  "campos": { "valor": "O valor da transação deve ser maior que zero" }
 }
 ```
 
 | Status | Quando |
 |:-----:|--------|
 | 400 | Dado inválido (validação, JSON malformado, parâmetro errado). `campos` só aparece aqui |
-| 401 | Sem token / token inválido (P5) |
-| 403 | Perfil sem permissão (P5) |
+| 401 | Sem token, token inválido/expirado ou senha errada |
+| 403 | Perfil sem permissão, ou cliente tentando acessar conta de outra pessoa |
 | 404 | Id/número não existe |
 | 409 | Conflito no banco |
 | 422 | Regra de negócio quebrada |
@@ -36,33 +36,70 @@ O front (Parte 6) pode criar dados falsos (mocks) **exatamente** neste formato e
 
 ---
 
-## 🏦 Contas ✅ (P1)
+## 🔐 Autenticação ✅
+
+| Método | Rota | Descrição |
+|-------|------|-----------|
+| POST | `/api/auth/login` | Login (livre) |
+| POST | `/api/auth/cadastro` | Cria o acesso (perfil CLIENTE) de uma cliente já cadastrada (livre) |
+
+```json
+// POST /api/auth/login   ("login" também é aceito no lugar de "email")
+{ "email": "analista@bancoelas.com", "senha": "analista123" }
+
+// resposta
+{ "token": "eyJhbGciOi...", "tipo": "Bearer", "perfil": "ANALISTA",
+  "nome": "Bia Analista", "email": "analista@bancoelas.com" }
+
+// POST /api/auth/cadastro  -> 201 sem corpo
+{ "email": "maria@email.com", "senha": "minhasenha", "cpf": "12345678900" }
+```
+
+Usuárias de teste: `maria@bancoelas.com` / `cliente123` (CLIENTE), `ana@bancoelas.com` / `cliente123` (CLIENTE),
+`analista@bancoelas.com` / `analista123` (ANALISTA), `admin@bancoelas.com` / `admin123` (ADMIN).
+
+### Quem pode o quê
+
+| Rota | CLIENTE | ANALISTA | ADMIN |
+|------|:------:|:--------:|:-----:|
+| `/api/auth/**`, Swagger, `/api/demo/**`, `POST /api/clientes` | livre | livre | livre |
+| `GET /api/contas/**`, `GET /api/transacoes/**` | só as suas | todas | todas |
+| `POST /api/transacoes` | só das suas contas | ❌ | ✅ |
+| `/api/alertas/**`, `GET /api/clientes/**` | ❌ | ✅ | ✅ |
+| `POST /api/contas` (abrir), `DELETE /api/contas/{id}` (encerrar) | ❌ | ❌ | ✅ |
+| `PATCH /api/contas/{id}/status` (bloquear/desbloquear) | ❌ | ✅ | ✅ |
+| `POST /api/contas/{id}/emergencia`, `PATCH /api/contas/{id}/limite-noturno` | só a sua conta | ❌ | ✅ |
+| `/api/chat` | ✅ | ✅ | ✅ |
+
+---
+
+## 🏦 Contas ✅
 
 | Método | Rota | Descrição |
 |-------|------|-----------|
 | POST | `/api/contas` | Abrir conta |
-| GET | `/api/contas` | Listar contas |
+| GET | `/api/contas` | Listar (cliente recebe só as suas) |
 | GET | `/api/contas/{id}` | Buscar por id |
 | GET | `/api/contas/numero/{numero}` | Buscar por número |
+| GET | `/api/contas/{id}/transacoes` | Extrato (mais recentes primeiro) |
 | PATCH | `/api/contas/{id}/status` | Bloquear/desbloquear: `{ "status": "BLOQUEADA" }` |
+| PATCH | `/api/contas/{id}/limite-noturno` | 💡 Ajustar o limite do Modo Madrugada Protegida |
+| POST | `/api/contas/{id}/emergencia` | 💡 "Estou sofrendo um golpe" |
 | DELETE | `/api/contas/{id}` | Encerrar (só com saldo zerado) |
-| PATCH | `/api/contas/{id}/limite-noturno` | 💡 ⬜ (P2) Ajustar o limite do Modo Madrugada Protegida |
-| POST | `/api/contas/{id}/emergencia` | 💡 ⬜ (P5) "Estou sofrendo um golpe": bloqueia a conta |
 
 ```json
-// POST /api/contas
-{ "numero": "12345-6", "tipo": "CORRENTE", "saldoInicial": 1500.00 }
+// POST /api/contas   (clienteId é opcional)
+{ "numero": "12345-6", "tipo": "CORRENTE", "saldoInicial": 1500.00, "clienteId": 1 }
 
 // resposta (ContaResponse)
-{ "id": 1, "numero": "12345-6", "tipo": "CORRENTE", "saldo": 1500.00,
-  "status": "ATIVA", "dataCriacao": "2026-12-06T15:05:43.62" }
+{ "id": 1, "numero": "12345-6", "tipo": "CORRENTE", "saldo": 1500.00, "status": "ATIVA",
+  "dataCriacao": "2026-12-06T15:05:43.62", "cliente": { "id": 1, "nome": "Maria Souza" },
+  "limitePixNoturno": 1000.00 }
 ```
 
 `tipo`: `CORRENTE` | `POUPANCA` · `status`: `ATIVA` | `BLOQUEADA` | `ENCERRADA`
 
-> ⬜ A P2 vai acrescentar `clienteId` no request, e `cliente: { id, nome }` e `limitePixNoturno` na resposta.
-
-### 💡 Modo Madrugada Protegida ⬜ (P2)
+### 💡 Modo Madrugada Protegida
 
 ```json
 // PATCH /api/contas/{id}/limite-noturno
@@ -70,55 +107,63 @@ O front (Parte 6) pode criar dados falsos (mocks) **exatamente** neste formato e
 // resposta: ContaResponse atualizada
 ```
 
-Pix entre 0h e 4h acima do limite devolve **422**:
+Pix entre 0h e 3h59 (horário de Brasília) acima do limite devolve **422**:
 `"Por segurança, Pix de madrugada está limitado a R$ 500,00. Ajuste seu limite ou tente após as 4h."`
+O limite padrão é R$ 1.000,00 e vale só para Pix (TED segue para o modelo de ML).
 
-### 💡 Estou sofrendo um golpe ⬜ (P5)
+### 💡 Estou sofrendo um golpe
 
 ```json
 // POST /api/contas/{id}/emergencia   (sem corpo)
-// resposta
-{ "contaId": 1, "status": "BLOQUEADA", "transacoesBloqueadas": 2,
+{ "contaId": 1, "numero": "10001-1", "status": "BLOQUEADA", "transacoesBloqueadas": 1,
+  "mensagem": "Conta bloqueada. Registre um B.O. e peça o MED do Pix no app em até 80 dias.",
   "proximosPassos": [
     "Registre um boletim de ocorrência.",
-    "Peça a devolução pelo MED do Pix em até 80 dias.",
+    "Peça a devolução pelo MED do Pix no app em até 80 dias.",
     "Troque suas senhas e não atenda ligações pedindo códigos."
   ] }
 ```
 
+Atalho: `POST /api/emergencia/bloquear-conta` (CLIENTE) bloqueia todas as contas da cliente logada e devolve uma lista nesse formato.
+
 ---
 
-## 👩 Clientes ⬜ (P2)
+## 👩 Clientes ✅
 
 | Método | Rota | Descrição |
 |-------|------|-----------|
-| POST | `/api/clientes` | Cadastrar cliente |
+| POST | `/api/clientes` | Cadastrar (CPF único, 18 anos ou mais) |
 | GET | `/api/clientes` | Listar |
 | GET | `/api/clientes/{id}` | Buscar |
 | GET | `/api/clientes/{id}/contas` | Contas da cliente |
 
 ```json
 // POST /api/clientes
-{ "nome": "Maria Souza", "cpf": "12345678900", "dataNascimento": "1958-03-10", "email": "maria@email.com" }
+{ "nome": "Maria Souza", "cpf": "12345678900", "dataNascimento": "1958-03-10",
+  "email": "maria@email.com", "telefone": "61999990000" }
 
-// resposta
-{ "id": 1, "nome": "Maria Souza", "cpf": "123.***.***-00", "idade": 68, "email": "maria@email.com" }
+// resposta (201)
+{ "id": 1, "nome": "Maria Souza", "cpf": "123.***.***-00", "idade": 68,
+  "email": "maria@email.com", "telefone": "61999990000" }
 ```
 
 ---
 
-## 💸 Transações ⬜ (P2 + P3)
+## 💸 Transações ✅
 
 | Método | Rota | Descrição |
 |-------|------|-----------|
-| POST | `/api/transacoes` | Realizar depósito, saque ou transferência |
+| POST | `/api/transacoes` | Depósito, saque ou transferência |
+| GET | `/api/transacoes` | Listar (cliente recebe só as suas). Filtro: `?status=EM_ANALISE` |
 | GET | `/api/transacoes/{id}` | Detalhe |
 | GET | `/api/contas/{id}/transacoes` | Extrato da conta |
 
 ```json
 // POST /api/transacoes
+//   TRANSFERENCIA: contaOrigemId + contaDestinoId, modalidade PIX (padrão) ou TED
+//   DEPOSITO: só contaDestinoId · SAQUE: só contaOrigemId
 { "contaOrigemId": 1, "contaDestinoId": 2, "tipo": "TRANSFERENCIA",
-  "modalidade": "PIX", "categoria": "OUTROS", "valor": 4800.00 }
+  "modalidade": "PIX", "categoria": "OUTROS", "valor": 4800.00, "descricao": "opcional" }
 
 // resposta: 201 se APROVADA, 202 se EM_ANALISE
 { "id": 10, "contaOrigem": "10001-1", "contaDestino": "10002-2", "tipo": "TRANSFERENCIA",
@@ -129,26 +174,31 @@ Pix entre 0h e 4h acima do limite devolve **422**:
     "Conta de destino criada há menos de 30 dias",
     "Primeira transferência para este destino"
   ],
-  "mensagem": "Transação retida para análise de segurança." }
+  "descricao": null,
+  "mensagem": "Transação retida para análise de segurança. Nenhum valor saiu da sua conta." }
 ```
 
-> 💡 `motivos` (P3) é a resposta para **"Por que fui barrada?"**: o front mostra a lista e a assistente lê a mesma lista. Vem vazia quando a transação é aprovada.
+> 💡 `motivos` é a resposta para **"Por que fui barrada?"**: o front mostra a lista e a assistente lê a mesma lista. Vem vazia quando a transação é aprovada. `probabilidadeFraude` é `null` em depósitos e saques (só transferências passam pelo modelo).
 
 - `tipo`: `DEPOSITO` | `SAQUE` | `TRANSFERENCIA`
 - `modalidade`: `PIX` | `TED` | `NAO_SE_APLICA`
 - `categoria`: `CONTAS` | `DEPOSITO` | `EDUCACAO` | `FAMILIA` | `LAZER` | `MERCADO` | `OUTROS` | `SALARIO` | `SAUDE` | `TRANSPORTE`
 - `status`: `APROVADA` | `EM_ANALISE` | `BLOQUEADA` | `RECUSADA`
 
+Regras (422 salvo indicação): valor > 0 (**400**), saldo suficiente, origem ≠ destino, conta bloqueada/encerrada não movimenta, Madrugada Protegida.
+
 ---
 
-## 🚨 Alertas de fraude ⬜ (P3)
+## 🚨 Alertas de fraude ✅ (ANALISTA/ADMIN)
 
-| Método | Rota | Descrição | Perfil (P5) |
-|-------|------|-----------|-------------|
-| GET | `/api/alertas?status=PENDENTE` | Listar alertas | ANALISTA |
-| GET | `/api/alertas/{id}` | Detalhe | ANALISTA |
-| POST | `/api/alertas/{id}/confirmar` | É fraude: transação vira `BLOQUEADA` | ANALISTA |
-| POST | `/api/alertas/{id}/liberar` | Não é fraude: transação vira `APROVADA` e movimenta o saldo | ANALISTA |
+| Método | Rota | Descrição |
+|-------|------|-----------|
+| GET | `/api/alertas?status=PENDENTE` | Listar alertas (`PENDENTE` \| `CONFIRMADA` \| `DESCARTADA`) |
+| GET | `/api/alertas/{id}` | Detalhe |
+| POST | `/api/alertas/{id}/confirmar` | É fraude: transação vira `BLOQUEADA` |
+| POST | `/api/alertas/{id}/liberar` | Não é fraude: transação vira `APROVADA` e movimenta o saldo |
+
+Alerta já analisado devolve **422** se for analisado de novo.
 
 ```json
 // GET /api/alertas
@@ -159,61 +209,32 @@ Pix entre 0h e 4h acima do limite devolve **422**:
 
 ---
 
-## 💬 Assistente ⬜ (P4)
+## 💬 Assistente Elô ✅
 
 | Método | Rota | Descrição |
 |-------|------|-----------|
 | POST | `/api/chat` | Enviar mensagem para a assistente |
 
 ```json
-// requisição (o front gera o conversaId uma vez e reutiliza)
+// requisição (o front gera o conversaId uma vez e guarda no localStorage)
 { "conversaId": "b7c1e0f2-...", "mensagem": "Por que minha transferência ficou em análise?" }
 
 // resposta
 { "conversaId": "b7c1e0f2-...", "resposta": "Oi! Sou a Elô ..." }
 ```
 
-> 💡 🕐 "Foi você?": quando a cliente confirma pelo chat, a Elô libera a transação usando uma `@Tool`. Não existe endpoint novo: tudo acontece dentro do `/api/chat`.
+Ferramentas (`@Tool`) que a Elô usa sozinha, sempre limitadas às contas de quem está logada:
+`minhasContas`, `consultarConta`, `consultarTransacao`, `transacoesEmAnalise`, `listarAlertasDaConta`,
+`confirmarTransacaoPelaCliente` (💡 "Foi você?": libera a transação) e `acionarEmergencia`.
+Não existe endpoint novo para isso: tudo acontece dentro do `/api/chat`.
 
 ---
 
-## 🎬 Demonstração ⬜ (P1) 💡
+## 🎬 Demonstração ✅ (livre)
 
 | Método | Rota | Descrição |
 |-------|------|-----------|
-| POST | `/api/demo/simular-golpe` | Cria uma transação típica do golpe (Pix de madrugada, destino novo, valor alto) |
+| POST | `/api/demo/simular-golpe` | Pix às 2h15 para uma conta recém-criada, com 90% do saldo (limitado ao limite noturno), categoria FAMILIA |
 
-```json
-// resposta: a TransacaoResponse criada (normalmente EM_ANALISE, com motivos)
-```
-
----
-
-## 🔐 Autenticação ⬜ (P5)
-
-| Método | Rota | Descrição |
-|-------|------|-----------|
-| POST | `/api/auth/login` | Login |
-
-```json
-// requisição
-{ "login": "analista", "senha": "123456" }
-
-// resposta
-{ "token": "eyJhbGciOi...", "tipo": "Bearer", "perfil": "ANALISTA", "nome": "Ana Analista" }
-```
-
-Depois do login, enviar em todas as chamadas: `Authorization: Bearer <token>`.
-
-### Quem pode o quê (aplicar na integração final)
-
-| Rota | CLIENTE | ANALISTA | ADMIN |
-|------|:------:|:--------:|:-----:|
-| `/api/auth/login`, Swagger | livre | livre | livre |
-| `GET` contas/transações | só as suas | todas | todas |
-| `POST /api/transacoes` | ✅ | ❌ | ✅ |
-| `/api/alertas/**` | ❌ | ✅ | ✅ |
-| Criar/bloquear/encerrar conta, cadastrar cliente | ❌ | ❌ | ✅ |
-| `/api/chat` | ✅ | ✅ | ✅ |
-| `/emergencia` e `/limite-noturno` | só a sua conta | ❌ | ✅ |
-| `/api/demo/**` | livre (só para a apresentação) | livre | livre |
+Parâmetro opcional `?contaOrigemId=1` (padrão: conta `10001-1`). Resposta: a `TransacaoResponse` criada
+(com o modelo do notebook: `EM_ANALISE`, probabilidade 0,48 e os motivos).

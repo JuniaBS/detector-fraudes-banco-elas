@@ -30,26 +30,26 @@ e as outras 5 podem começar **ao mesmo tempo**, seguindo os "contratos" deste d
 | # | Requisito | Onde | Status |
 |:-:|-----------|------|:------:|
 | 1 | API Java/Spring em camadas (model, dto, controller, service) | P1 | ✅ |
-| 2 | Pelo menos 2 entidades com JPA | P1 (`Conta`) + P2 (`Cliente`, `Transacao`) + P3 (`AlertaFraude`) | 🟡 1 de 2 |
+| 2 | Pelo menos 2 entidades com JPA | P1 (`Conta`) + P2 (`Cliente`, `Transacao`) + P3 (`AlertaFraude`) | ✅ 5 entidades |
 | 3 | Erros tratados com mensagem clara | P1 (`GlobalExceptionHandler`) | ✅ |
-| 4 | Chat com Spring AI, personalidade e memória | P4 | ⬜ |
+| 4 | Chat com Spring AI, personalidade e memória | P4 | ✅ |
 | 5 | Modelo de ML em Python na pasta `ml/` | Projeto 3 | ✅ |
-| 6 | GitHub + README explicando o tema e como rodar | P1 (final) | 🟡 parcial |
+| 6 | GitHub + README explicando o tema e como rodar | P1 (final) | ✅ |
 | 7 | Nenhuma chave no GitHub (Groq em variável de ambiente) | P1 (`.env.example`, `.gitignore`) + P4 | ✅ preparado |
-| 8 | Todas as integrantes com commits | **Todas** | 🟡 2 de 6 |
-| 10 | Pelo menos 5 regras de negócio | P1 (3 ✅) + P2 + P3 | 🟡 3 de 5 |
+| 8 | Todas as integrantes com commits | **Todas** | ✅ 6 de 6 |
+| 10 | Pelo menos 5 regras de negócio | P1 + P2 + P3 + P5 | ✅ 14 de 14 |
 
 ### ⭐ Bônus do enunciado
 
 | Bônus | Responsável | Status |
 |-------|-------------|:------:|
 | Swagger | P1 | ✅ |
-| Testes unitários | **Todas** (cada uma testa a sua parte) | 🟡 molde pronto |
-| Login com JWT | P5 | ⬜ |
-| Perfis e permissões | P5 | ⬜ |
-| Ferramentas na assistente (`@Tool`) | P4 | ⬜ |
-| Front | P6 | ⬜ |
-| Deploy | P1 | ⬜ |
+| Testes unitários | **Todas** (cada uma testa a sua parte) | ✅ 70 testes (unitários + ponta a ponta) |
+| Login com JWT | P5 | ✅ |
+| Perfis e permissões | P5 | ✅ |
+| Ferramentas na assistente (`@Tool`) | P4 | ✅ |
+| Front | P6 | 🟡 estrutura React + Vite criada, faltam as telas |
+| Deploy | P1 | 🟡 arquivos prontos, falta publicar |
 
 ### 💡 Plus (nosso diferencial)
 
@@ -68,12 +68,12 @@ e as outras 5 podem começar **ao mesmo tempo**, seguindo os "contratos" deste d
 
 | Parte | Tema | Responsável | Status |
 |:----:|------|-------------|:------:|
-| 1 | Fundação, integração final, deploy e demo | Júnia | ✅ fundação · ⬜ final |
-| 2 | Clientes, transações e regras de negócio | _(definir)_ | ⬜ |
-| 3 | Integração com o modelo de ML e alertas | _(definir)_ | ⬜ |
-| 4 | Assistente virtual Elô (Spring AI + Groq) | _(definir)_ | ⬜ |
-| 5 | Login JWT, perfis e bloqueio de emergência | _(definir)_ | ⬜ |
-| 6 | Front | _(definir)_ | ⬜ |
+| 1 | Fundação, integração final, deploy e demo | Júnia | ✅ fundação · ✅ integração · ⬜ deploy |
+| 2 | Clientes, transações e regras de negócio | _(definir)_ | ✅ |
+| 3 | Integração com o modelo de ML e alertas | _(definir)_ | ✅ |
+| 4 | Assistente virtual Elô (Spring AI + Groq) | _(definir)_ | ✅ |
+| 5 | Login JWT, perfis e bloqueio de emergência | _(definir)_ | ✅ |
+| 6 | Front | Belinessa | 🟡 estrutura criada |
 
 ---
 
@@ -188,17 +188,17 @@ Estão em [`CONTRATO-API.md`](CONTRATO-API.md). Mudou um campo? **Atualize o con
 | 1 | Duas contas não podem ter o mesmo número | 422 | P1 | ✅ |
 | 2 | Conta só pode ser encerrada com saldo zerado | 422 | P1 | ✅ |
 | 3 | Conta encerrada não muda mais de status | 422 | P1 | ✅ |
-| 4 | Valor da transação deve ser maior que zero | 400 | P2 | ⬜ |
-| 5 | Saque/transferência não pode ser maior que o saldo | 422 | P2 | ⬜ |
-| 6 | Conta de origem e de destino não podem ser a mesma | 422 | P2 | ⬜ |
-| 7 | Conta bloqueada ou encerrada não movimenta dinheiro | 422 | P2 | ⬜ |
-| 8 | CPF da cliente é único | 422 | P2 | ⬜ |
-| 9 | Cliente precisa ter 18 anos ou mais | 422 | P2 | ⬜ |
-| 10 💡 | **Madrugada Protegida:** Pix entre 0h e 4h não pode passar do limite noturno da conta | 422 | P2 | ⬜ |
-| 11 | Transação com probabilidade de fraude ≥ 0,3 fica `EM_ANALISE` e **não movimenta o saldo** | 202 | P3 | ⬜ |
-| 12 | Alerta já analisado não pode ser analisado de novo | 422 | P3 | ⬜ |
-| 13 | Só ANALISTA/ADMIN analisa alertas | 403 | P5 | ⬜ |
-| 14 💡 | **Emergência:** ao acionar, a conta é bloqueada e as transações `EM_ANALISE` viram `BLOQUEADA` | 200 | P5 | ⬜ |
+| 4 | Valor da transação deve ser maior que zero | 400 | P2 | ✅ |
+| 5 | Saque/transferência não pode ser maior que o saldo | 422 | P2 | ✅ |
+| 6 | Conta de origem e de destino não podem ser a mesma | 422 | P2 | ✅ |
+| 7 | Conta bloqueada ou encerrada não movimenta dinheiro | 422 | P2 | ✅ |
+| 8 | CPF da cliente é único | 422 | P2 | ✅ |
+| 9 | Cliente precisa ter 18 anos ou mais | 422 | P2 | ✅ |
+| 10 💡 | **Madrugada Protegida:** Pix entre 0h e 4h não pode passar do limite noturno da conta | 422 | P2 | ✅ |
+| 11 | Transação com probabilidade de fraude ≥ 0,3 fica `EM_ANALISE` e **não movimenta o saldo** | 202 | P3 | ✅ |
+| 12 | Alerta já analisado não pode ser analisado de novo | 422 | P3 | ✅ |
+| 13 | Só ANALISTA/ADMIN analisa alertas | 403 | P5 | ✅ |
+| 14 💡 | **Emergência:** ao acionar, a conta é bloqueada e as transações `EM_ANALISE` viram `BLOQUEADA` | 200 | P5 | ✅ |
 
 ---
 
@@ -221,14 +221,14 @@ Estão em [`CONTRATO-API.md`](CONTRATO-API.md). Mudou um campo? **Atualize o con
 
 **📌 Falta (integração final)**
 - [ ] Revisar e ajudar a resolver os PRs das colegas
-- [ ] Teste de ponta a ponta: login → transação suspeita → alerta → chat
-- [ ] README final: tema, arquitetura, como rodar backend + ML + front, variáveis de ambiente
+- [x] Teste de ponta a ponta: login → transação suspeita → alerta → chat
+- [x] README final: tema, arquitetura, como rodar backend + ML + front, variáveis de ambiente
 
 **⭐ Bônus**
-- [ ] Deploy (backend + API Python + PostgreSQL; ex.: Render ou Railway)
+- [ ] Deploy (backend + API Python + PostgreSQL; ex.: Render ou Railway) · arquivos prontos (`render.yaml` + `Dockerfile`s), falta publicar
 
 **💡 Plus**
-- [ ] `POST /api/demo/simular-golpe`: cria uma transação típica do golpe (Pix de madrugada, conta destino nova, valor alto) para a demonstração não depender da sorte
+- [x] `POST /api/demo/simular-golpe`: cria uma transação típica do golpe (Pix de madrugada, conta destino nova, valor alto) para a demonstração não depender da sorte
 
 ---
 
@@ -237,91 +237,91 @@ Estão em [`CONTRATO-API.md`](CONTRATO-API.md). Mudou um campo? **Atualize o con
 Copie o molde da `Conta`: model → dto → repository → service → controller → teste.
 
 **📌 Obrigatório**
-- [ ] Entidade **`Cliente`**: nome, CPF (único), dataNascimento, email
-- [ ] Ligar `Conta` → `Cliente` (`@ManyToOne`); ajustar `ContaRequest`, `ContaResponse` e `DadosIniciais`
-- [ ] Enums `TipoTransacao`, `Modalidade`, `Categoria`, `StatusTransacao` (`APROVADA`, `EM_ANALISE`, `BLOQUEADA`, `RECUSADA`)
-- [ ] Entidade **`Transacao`** com todos os campos do contrato P2 ↔ P3
-- [ ] `TransacaoService.realizar(...)` com as regras 4 a 9, atualizando os saldos
-- [ ] Queries no repository: `transacoes_24h` e `destino_novo`
-- [ ] Chamar `analiseFraudeService.analisar(...)` **antes** de movimentar o saldo (implementação falsa até a P3 entrar)
-- [ ] Endpoints de clientes e transações (ver `CONTRATO-API.md`)
-- [ ] Clientes e transações de exemplo em `DadosIniciais`
+- [x] Entidade **`Cliente`**: nome, CPF (único), dataNascimento, email
+- [x] Ligar `Conta` → `Cliente` (`@ManyToOne`); ajustar `ContaRequest`, `ContaResponse` e `DadosIniciais`
+- [x] Enums `TipoTransacao`, `Modalidade`, `Categoria`, `StatusTransacao` (`APROVADA`, `EM_ANALISE`, `BLOQUEADA`, `RECUSADA`)
+- [x] Entidade **`Transacao`** com todos os campos do contrato P2 ↔ P3
+- [x] `TransacaoService.realizar(...)` com as regras 4 a 9, atualizando os saldos
+- [x] Queries no repository: `transacoes_24h` e `destino_novo`
+- [x] Chamar `analiseFraudeService.analisar(...)` **antes** de movimentar o saldo (implementação falsa até a P3 entrar)
+- [x] Endpoints de clientes e transações (ver `CONTRATO-API.md`)
+- [x] Clientes e transações de exemplo em `DadosIniciais`
 
 **⭐ Bônus**
-- [ ] Testes unitários de cada regra (4 a 10)
+- [x] Testes unitários de cada regra (4 a 10)
 
 **💡 Plus: Modo Madrugada Protegida**
-- [ ] Campo `limitePixNoturno` na `Conta` (padrão R$ 1.000,00)
-- [ ] Regra 10 no `TransacaoService`: se for **Pix** entre **0h e 4h** e o valor passar do limite, recusa com a mensagem *"Por segurança, Pix de madrugada está limitado a R$ X. Ajuste seu limite ou tente após as 4h."*
-- [ ] `PATCH /api/contas/{id}/limite-noturno` para a cliente ajustar o limite
-- [ ] Teste da regra
+- [x] Campo `limitePixNoturno` na `Conta` (padrão R$ 1.000,00)
+- [x] Regra 10 no `TransacaoService`: se for **Pix** entre **0h e 4h** e o valor passar do limite, recusa com a mensagem *"Por segurança, Pix de madrugada está limitado a R$ X. Ajuste seu limite ou tente após as 4h."*
+- [x] `PATCH /api/contas/{id}/limite-noturno` para a cliente ajustar o limite
+- [x] Teste da regra
 
 ---
 
 ### Parte 3: Integração com o modelo de ML e alertas
 
 **📌 Obrigatório (ligar o ML ao sistema)**
-- [ ] `ml/api/main.py` (FastAPI): carrega `modelo_fraude.joblib` + `colunas.joblib` e expõe `POST /prever` (reaproveitar `limpar()` e `prever()` do notebook)
-- [ ] `ml/api/requirements.txt` e instruções de como subir (`uvicorn main:app --port 8000`)
-- [ ] No Spring: `AnaliseFraudeService` + implementação HTTP (`RestClient`) usando `app.ml.url` e `app.ml.limiar`
-- [ ] Se a API Python estiver fora do ar: **não derrubar a transação** (combinado: deixar `EM_ANALISE` com o motivo "análise automática indisponível")
-- [ ] Entidade **`AlertaFraude`**: transação, probabilidade, motivos, dataHora, status (`PENDENTE`, `CONFIRMADA`, `DESCARTADA`)
-- [ ] Endpoints de alertas: listar, confirmar fraude, liberar transação (regras 11 e 12)
+- [x] `ml/api/main.py` (FastAPI): carrega `modelo_fraude.joblib` + `colunas.joblib` e expõe `POST /prever` (reaproveitar `limpar()` e `prever()` do notebook)
+- [x] `ml/api/requirements.txt` e instruções de como subir (`uvicorn main:app --port 8000`)
+- [x] No Spring: `AnaliseFraudeService` + implementação HTTP (`RestClient`) usando `app.ml.url` e `app.ml.limiar`
+- [x] Se a API Python estiver fora do ar: **não derrubar a transação** (combinado: deixar `EM_ANALISE` com o motivo "análise automática indisponível")
+- [x] Entidade **`AlertaFraude`**: transação, probabilidade, motivos, dataHora, status (`PENDENTE`, `CONFIRMADA`, `DESCARTADA`)
+- [x] Endpoints de alertas: listar, confirmar fraude, liberar transação (regras 11 e 12)
 
 **⭐ Bônus**
-- [ ] Testes com o client da API Python "mockado"
+- [x] Testes com o client da API Python "mockado"
 
 **💡 Plus: "Por que fui barrada?"**
-- [ ] Gerar a lista `motivos` em Java, olhando os campos da transação. Os limites vêm das regras que a árvore aprendeu no notebook (`export_text`):
+- [x] Gerar a lista `motivos` em Java, olhando os campos da transação. Os limites vêm das regras que a árvore aprendeu no notebook (`export_text`):
   - "Transação feita de madrugada (entre 0h e 4h)"
   - "Conta de destino criada há menos de 30 dias"
   - "Primeira transferência para este destino"
   - "Muitas transações nas últimas 24h"
   - "Valor alto em relação ao saldo"
-- [ ] Devolver `motivos` na resposta da transação e no alerta
-- [ ] Teste dos motivos
+- [x] Devolver `motivos` na resposta da transação e no alerta
+- [x] Teste dos motivos
 
 ---
 
 ### Parte 4: Assistente virtual Elô (Spring AI + Groq)
 
 **📌 Obrigatório**
-- [ ] Dependência do Spring AI (`spring-ai-bom` 2.1.0 + `spring-ai-starter-model-openai`); descomentar `spring.ai.openai.*` no `application.properties`
-- [ ] `POST /api/chat` com `{ "conversaId": "...", "mensagem": "..." }`
-- [ ] **System prompt** com personalidade: *Elô, assistente de segurança do Banco Elas*, acolhedora, didática, especialista em golpes (Pix, falso parente, falsa central), nunca pede senha
-- [ ] **Memória** por `conversaId` (`MessageWindowChatMemory` + `MessageChatMemoryAdvisor`)
-- [ ] Chave **só** em `GROQ_API_KEY` (variável de ambiente)
-- [ ] Mensagem amigável se o Groq estiver fora do ar ou sem chave
+- [x] Dependência do Spring AI (`spring-ai-bom` 2.1.0 + `spring-ai-starter-model-openai`); descomentar `spring.ai.openai.*` no `application.properties`
+- [x] `POST /api/chat` com `{ "conversaId": "...", "mensagem": "..." }`
+- [x] **System prompt** com personalidade: *Elô, assistente de segurança do Banco Elas*, acolhedora, didática, especialista em golpes (Pix, falso parente, falsa central), nunca pede senha
+- [x] **Memória** por `conversaId` (`MessageWindowChatMemory` + `MessageChatMemoryAdvisor`)
+- [x] Chave **só** em `GROQ_API_KEY` (variável de ambiente)
+- [x] Mensagem amigável se o Groq estiver fora do ar ou sem chave
 
 **⭐ Bônus: ferramentas (`@Tool`)**
-- [ ] Consultar conta por número (**já dá para fazer**)
-- [ ] Consultar uma transação e ler seus `motivos` (depois da P2/P3)
-- [ ] Listar alertas da conta (depois da P3)
-- [ ] Testes do service com o `ChatClient` mockado
+- [x] Consultar conta por número (**já dá para fazer**)
+- [x] Consultar uma transação e ler seus `motivos` (depois da P2/P3)
+- [x] Listar alertas da conta (depois da P3)
+- [x] Testes do service com o `ChatClient` mockado
 
 **💡 Plus**
-- [ ] No system prompt: o que fazer em caso de golpe (registrar B.O., acionar o **MED do Pix** em até 80 dias, trocar senhas) e orientar a usar o botão **"Estou sofrendo um golpe"**
-- [ ] 🕐 **"Foi você?"**: quando a cliente fala de uma transação em análise, a Elô mostra os motivos e pergunta se foi ela. Se ela confirmar, chama a `@Tool` `confirmarTransacaoPelaCliente(id)`, que libera a transação; se negar, chama `acionarEmergencia(contaId)`
+- [x] No system prompt: o que fazer em caso de golpe (registrar B.O., acionar o **MED do Pix** em até 80 dias, trocar senhas) e orientar a usar o botão **"Estou sofrendo um golpe"**
+- [x] 🕐 **"Foi você?"**: quando a cliente fala de uma transação em análise, a Elô mostra os motivos e pergunta se foi ela. Se ela confirmar, chama a `@Tool` `confirmarTransacaoPelaCliente(id)`, que libera a transação; se negar, chama `acionarEmergencia(contaId)`
 
 ---
 
 ### Parte 5: Login JWT, perfis e bloqueio de emergência
 
 **⭐ Bônus: Login e perfis**
-- [ ] Dependências `spring-boot-starter-security` + `jjwt` 0.13.0
-- [ ] Entidade **`Usuario`**: login, senha (BCrypt), perfil (`CLIENTE`, `ANALISTA`, `ADMIN`), ligação opcional com `Cliente`
-- [ ] `POST /api/auth/login` devolve o token; filtro que valida o token
-- [ ] Segredo em `app.jwt.segredo=${JWT_SECRET}` (nunca no código)
-- [ ] Erros 401/403 no mesmo formato do `ErroResponse` (sem cair no erro genérico 500)
-- [ ] Botão **Authorize** no Swagger (`OpenApiConfig`)
-- [ ] Usuários de teste em `DadosIniciais` (um de cada perfil)
-- [ ] **Na integração:** fechar as rotas por perfil (tabela no `CONTRATO-API.md`)
-- [ ] Testes de geração e validação do token
+- [x] Dependências `spring-boot-starter-security` + `jjwt` 0.13.0
+- [x] Entidade **`Usuario`**: login, senha (BCrypt), perfil (`CLIENTE`, `ANALISTA`, `ADMIN`), ligação opcional com `Cliente`
+- [x] `POST /api/auth/login` devolve o token; filtro que valida o token
+- [x] Segredo em `app.jwt.segredo=${JWT_SECRET}` (nunca no código)
+- [x] Erros 401/403 no mesmo formato do `ErroResponse` (sem cair no erro genérico 500)
+- [x] Botão **Authorize** no Swagger (`OpenApiConfig`)
+- [x] Usuários de teste em `DadosIniciais` (um de cada perfil)
+- [x] **Na integração:** fechar as rotas por perfil (tabela no `CONTRATO-API.md`)
+- [x] Testes de geração e validação do token
 
 **💡 Plus: "Estou sofrendo um golpe" (backend)**
-- [ ] `POST /api/contas/{id}/emergencia`: bloqueia a conta (reaproveita `ContaService.alterarStatus`) e passa as transações `EM_ANALISE` para `BLOQUEADA` (regra 14)
-- [ ] Devolve a confirmação e os próximos passos: *"Conta bloqueada. Registre um B.O. e peça o MED do Pix no app em até 80 dias."*
-- [ ] Teste da regra
+- [x] `POST /api/contas/{id}/emergencia`: bloqueia a conta (reaproveita `ContaService.alterarStatus`) e passa as transações `EM_ANALISE` para `BLOQUEADA` (regra 14)
+- [x] Devolve a confirmação e os próximos passos: *"Conta bloqueada. Registre um B.O. e peça o MED do Pix no app em até 80 dias."*
+- [x] Teste da regra
 
 ---
 
