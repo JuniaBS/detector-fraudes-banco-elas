@@ -2,13 +2,24 @@
 # Depois do primeiro deploy, preencha no painel do serviço bancoelas-api:
 #   ML_API_URL   = URL pública do serviço bancoelas-ml (ex.: https://bancoelas-ml.onrender.com)
 #   GROQ_API_KEY = chave do Groq (nunca no GitHub)
-#   CORS_ORIGENS = URL do front publicado
+#   CORS_ORIGENS = URL do front publicado (serviço bancoelas-front)
+# E no bancoelas-front: VITE_API_URL = URL pública do bancoelas-api (depois, novo deploy do front).
 databases:
   - name: bancoelas-db
     databaseName: bancoelas
     plan: free
 
 services:
+  - type: web
+    name: bancoelas-front
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+
   - type: web
     name: bancoelas-ml
     runtime: docker

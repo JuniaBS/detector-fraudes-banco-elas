@@ -147,7 +147,8 @@ public class TransacaoService {
         return transacaoRepo.save(t);
     }
 
-    private Transacao transferir(TransacaoRequest r, LocalDateTime momento) {
+    private Transacao transferir(TransacaoRequest pedido, LocalDateTime momento) {
+        TransacaoRequest r = comDestinoPeloNumero(pedido);
         if (r.contaOrigemId() == null || r.contaDestinoId() == null) {
             throw new RegraNegocioException("Informe a conta de origem (contaOrigemId) e a de destino (contaDestinoId).");
         }
@@ -228,6 +229,18 @@ public class TransacaoService {
     }
 
     // ------------------------------------------------------------------ apoio
+
+    /** Troca o número da conta de destino pelo id, quando o pedido veio só com o número. */
+    private TransacaoRequest comDestinoPeloNumero(TransacaoRequest r) {
+        if (r.contaDestinoId() != null || r.contaDestinoNumero() == null || r.contaDestinoNumero().isBlank()) {
+            return r;
+        }
+        String numero = r.contaDestinoNumero().trim();
+        Conta destino = contaRepo.findByNumero(numero)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Conta " + numero + " não encontrada"));
+        return new TransacaoRequest(r.contaOrigemId(), destino.getId(), r.tipo(), r.modalidade(),
+                r.categoria(), r.valor(), r.descricao(), numero);
+    }
 
     private Conta buscarConta(Long id) {
         return contaRepo.findById(id)

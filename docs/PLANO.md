@@ -48,8 +48,8 @@ e as outras 5 podem começar **ao mesmo tempo**, seguindo os "contratos" deste d
 | Login com JWT | P5 | ✅ |
 | Perfis e permissões | P5 | ✅ |
 | Ferramentas na assistente (`@Tool`) | P4 | ✅ |
-| Front | P6 | 🟡 estrutura React + Vite criada, faltam as telas |
-| Deploy | P1 | 🟡 arquivos prontos, falta publicar |
+| Front | P6 | ✅ React + Vite: todas as telas ligadas na API real |
+| Deploy | P1 | 🟡 arquivos prontos (front, backend, ML), falta publicar |
 
 ### 💡 Plus (nosso diferencial)
 
@@ -73,7 +73,7 @@ e as outras 5 podem começar **ao mesmo tempo**, seguindo os "contratos" deste d
 | 3 | Integração com o modelo de ML e alertas | _(definir)_ | ✅ |
 | 4 | Assistente virtual Elô (Spring AI + Groq) | _(definir)_ | ✅ |
 | 5 | Login JWT, perfis e bloqueio de emergência | _(definir)_ | ✅ |
-| 6 | Front | Belinessa | 🟡 estrutura criada |
+| 6 | Front | Belinessa (estrutura) + Júnia (telas) | ✅ |
 
 ---
 
@@ -327,22 +327,22 @@ Copie o molde da `Conta`: model → dto → repository → service → controlle
 
 ### Parte 6: Front
 
-Tecnologia a combinar (HTML/CSS/JS puro é o mais rápido; React + Vite se alguém já souber).
+React + Vite (estrutura da Belinessa), com a paleta da identidade visual (verde-água, amarelo e azul) e tema claro e escuro. Todas as telas usam a API real.
 
 **⭐ Bônus: Front**
-- [ ] Tela de **login** (guarda o token)
-- [ ] Tela de **contas/extrato** (`GET /api/contas` já funciona!)
-- [ ] Tela de **nova transação**: ✅ aprovada · ⚠️ em análise · ❌ recusada
-- [ ] **Painel do analista**: alertas pendentes com os botões confirmar fraude / liberar
-- [ ] **Chat com a Elô** (gerar o `conversaId` uma vez e guardar no `localStorage`)
-- [ ] Mostrar o campo `mensagem` dos erros da API para a usuária
-- [ ] URL da API numa constante só (para trocar no deploy)
+- [x] Tela de **login** (guarda o token)
+- [x] Tela de **contas/extrato** (`GET /api/contas` já funciona!)
+- [x] Tela de **nova transação**: ✅ aprovada · ⚠️ em análise · ❌ recusada
+- [x] **Painel do analista**: alertas pendentes com os botões confirmar fraude / liberar
+- [x] **Chat com a Elô** (gerar o `conversaId` uma vez e guardar no `localStorage`)
+- [x] Mostrar o campo `mensagem` dos erros da API para a usuária
+- [x] URL da API numa constante só (para trocar no deploy)
 
 **💡 Plus**
-- [ ] Na transação em análise, mostrar a caixa **"Por que fui barrada?"** com a lista de `motivos`
-- [ ] Botão vermelho **"Estou sofrendo um golpe"** (pede confirmação, chama `/emergencia` e mostra os próximos passos)
-- [ ] Tela de **Madrugada Protegida** para ajustar o limite noturno
-- [ ] 🕐 **Painel antifraude** com gráficos (Chart.js): fraudes por hora do dia, valor total retido, alertas pendentes
+- [x] Na transação em análise, mostrar a caixa **"Por que fui barrada?"** com a lista de `motivos`
+- [x] Botão vermelho **"Estou sofrendo um golpe"** (pede confirmação, chama `/emergencia` e mostra os próximos passos)
+- [x] Tela de **Madrugada Protegida** para ajustar o limite noturno
+- [x] 🕐 **Painel antifraude** com gráfico (SVG próprio, sem biblioteca): fraudes por hora do dia, valor total retido, alertas pendentes
 
 ---
 

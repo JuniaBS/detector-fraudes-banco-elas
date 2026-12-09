@@ -1,16 +1,21 @@
-# React + Vite
+# Front do Banco Elas
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite. Telas da cliente (saldo, extrato, Pix, "Por que fui barrada?", Madrugada Protegida, "Estou sofrendo um golpe"),
+da analista (alertas e painel antifraude) e o chat com a Elô.
 
-Currently, two official plugins are available:
+```bash
+npm install
+npm run dev     # http://localhost:5173 (o backend precisa estar em http://localhost:8080)
+npm run lint
+npm run build   # gera dist/ para o deploy
+```
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Endereço da API: `src/api.js` (`VITE_API_URL`, padrão `http://localhost:8080`). Modelo em `.env.example`.
+- JSONs: [`docs/CONTRATO-API.md`](../docs/CONTRATO-API.md).
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Pasta | O que tem |
+|-------|-----------|
+| `src/api.js` | `fetch` com o token JWT, erros no formato `ErroResponse` e volta ao login quando o token vence |
+| `src/formato.js` | Reais, datas, nomes dos status e categorias |
+| `src/telas/` | `Login`, `Contas` (cliente e admin), `Alertas` e `Painel` (analista) |
+| `src/componentes/` | Modais de transação, Madrugada Protegida e emergência, chat da Elô e peças básicas |

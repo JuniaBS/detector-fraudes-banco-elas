@@ -1,207 +1,154 @@
-# 🛡️ Banco Elas: Sistema Bancário Antifraude
+# 🛡️ Banco Elas: banco digital antifraude
 
-> **Equipe 3:**  Belinessa, Camila Lopes, Edlaine, Júnia, Vitoria Moraes(Karen) e Taomara
+> Um banco que segura o golpe **antes** de o dinheiro sair da conta e explica para a cliente, em português claro, por que a transação foi retida.
 
-Banco digital que **protege a cliente contra golpes**. Além das operações de um banco (clientes, contas, depósitos, saques, Pix e TED), o sistema analisa cada transação com um **modelo de Machine Learning** treinado pela equipe e retém as suspeitas antes que o dinheiro saia da conta.
+**Equipe 3:** Belinessa · Camila Lopes · Edlaine · Júnia · Vitoria Moraes (Karen) · Taomara
 
-### 🧩 Módulos
+![Transação retida com a explicação "Por que fui barrada?"](docs/imagens/por-que-fui-barrada.png)
 
-| Módulo | O que faz |
-|--------|-----------|
-| 🏦 **Banco** | Clientes, contas e transações com regras de negócio (API Java/Spring) |
-| 🔎 **Detector de fraudes** | Modelo de ML (Python) que calcula a probabilidade de fraude e explica o motivo da retenção |
-| 🌙 **Madrugada Protegida** | Limite de Pix noturno, criado a partir do padrão de golpe que descobrimos nos dados |
-| 💬 **Elô, a assistente** | Chat com IA (Spring AI + Groq) que orienta a cliente sobre golpes e transações retidas |
-| 🚨 **Estou sofrendo um golpe** | Bloqueio de emergência da conta com orientação dos próximos passos |
-| 🔐 **Acesso** | Login com JWT e perfis (cliente, analista e admin) |
+<details>
+<summary><strong>Sumário</strong></summary>
 
-> 📋 Andamento e divisão do trabalho: [`docs/PLANO.md`](docs/PLANO.md)
+- [O problema](#-o-problema)
+- [O que o sistema faz](#-o-que-o-sistema-faz)
+- [Telas](#️-telas)
+- [Arquitetura](#️-arquitetura)
+- [Regras de negócio](#-regras-de-negócio)
+- [Modelo de Machine Learning](#-modelo-de-machine-learning)
+- [Elô, a assistente virtual](#-elô-a-assistente-virtual)
+- [Segurança e perfis](#-segurança-e-perfis)
+- [Como rodar](#-como-rodar)
+- [Testes](#-testes)
+- [Deploy](#️-deploy)
+- [Tecnologias](#️-tecnologias)
+- [Requisitos do projeto](#-requisitos-do-projeto)
 
----
-
-## 🔎 Módulo de ML: o detector de fraudes (Projeto 3)
-
-- **Base de dados:** `transacoes_equipe_07.csv`: cerca de 1.300 transações simuladas de maio a outubro de 2026.
-- **Desafio:** apenas **~4%** das transações são fraudes, e cada equipe tem um tipo de golpe diferente escondido na base.
-- **Pista da equipe (Dica de Ouro 2):** criar a coluna **hora do dia**, extraída de `data_hora`.
-- **Objetivo:** limpar os dados, descobrir o padrão do golpe, treinar e comparar modelos e salvar o melhor para uso no Projeto Final.
-
-### 🔎 Padrão do golpe encontrado
-
-As fraudes se concentram durante a madrugada, principalmente entre 0h e 4h, com maior ocorrência em transações via Pix.
+</details>
 
 ---
 
-## 📂 Estrutura do repositório
+## 🎯 O problema
 
-```
-.
-├── backend/                       # API Java/Spring Boot (Projeto Final)
-│   ├── src/main/java/br/com/bancoelas/
-│   │   ├── model/                 # Entidades JPA
-│   │   ├── dto/                   # Dados de entrada e saída da API
-│   │   ├── repository/            # Acesso ao banco
-│   │   ├── service/               # Regras de negócio
-│   │   ├── controller/            # Endpoints REST
-│   │   ├── exception/             # Tratamento de erros
-│   │   └── config/                # Swagger, CORS, dados iniciais
-│   ├── Dockerfile                 # Imagem para o deploy
-│   └── mvnw / mvnw.cmd            # Maven Wrapper (não precisa instalar o Maven)
-├── ml/
-│   ├── api/                       # API FastAPI do modelo (POST /prever) + requirements.txt
-│   ├── Dockerfile                 # Imagem da API do modelo para o deploy
-│   ├── projeto.ipynb              # Notebook com todas as etapas (limpeza → modelo → previsão)
-│   ├── transacoes_equipe_07.csv   # Base de dados da equipe
-│   ├── modelo_fraude.joblib       # Modelo treinado (gerado na Parte 5)
-│   └── colunas.joblib             # Colunas usadas pelo modelo
-├── docs/
-│   ├── PLANO.md                   # Divisão do trabalho, dependências e tarefas
-│   └── CONTRATO-API.md            # Endpoints e JSONs combinados com o front
-├── CONTRIBUTING.md                # Como rodar, fluxo do Git e padrão de código
-├── .env.example                   # Variáveis de ambiente (copiar para .env)
-├── render.yaml                    # Deploy no Render (backend + ML + PostgreSQL)
-├── requirements.txt               # Bibliotecas Python do notebook
-└── README.md
-```
+Golpes como o do **falso parente** ("mãe, troquei de número, me faz um Pix?") e da **falsa central** fazem a cliente transferir o próprio dinheiro. Para o banco, a operação parece legítima: é a dona da conta quem está fazendo o Pix.
 
----
+Analisando a base de transações da equipe, descobrimos o padrão: **as fraudes se concentram entre 0h e 4h, quase sempre em Pix, para contas recém-criadas e com valor alto em relação ao saldo.**
+
+## 💡 O que o sistema faz
+
+| Funcionalidade | Como funciona |
+|---|---|
+| 🏦 **Banco completo** | Clientes, contas, depósitos, saques, Pix e TED, com 14 regras de negócio |
+| 🔎 **Detector de fraudes** | Toda transferência passa por um modelo de ML treinado pela equipe; acima de 30% de risco, a transação fica **em análise** e nenhum valor sai |
+| ❓ **Por que fui barrada?** | A cliente vê os motivos da retenção em linguagem simples ("conta de destino criada há menos de 30 dias") |
+| 🚨 **Painel da analista** | Alertas com o risco e os motivos; a analista confirma a fraude ou libera a transação |
+| 🌙 **Madrugada Protegida** | Limite de Pix entre 0h e 4h, ajustável pela cliente, criado a partir do padrão encontrado nos dados |
+| 💬 **Elô** | Assistente com IA que explica a retenção, pergunta *"foi você?"* e libera ou bloqueia a transação pelo chat |
+| 🆘 **Estou sofrendo um golpe** | Bloqueio da conta em um clique, com os próximos passos (B.O. e MED do Pix) |
+| 📊 **Painel antifraude** | Valor protegido, alertas pendentes e gráfico de suspeitas por hora do dia |
+
+## 🖥️ Telas
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/imagens/conta-cliente.png" alt="Conta da cliente com saldo, extrato e aviso de transação em análise"><br><sub><b>Cliente:</b> saldo, extrato e aviso de transação em análise</sub></td>
+    <td width="50%"><img src="docs/imagens/elo.png" alt="Elô explicando por que a transação ficou em análise"><br><sub><b>Elô:</b> consulta a transação e explica os motivos</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/imagens/alertas.png" alt="Alertas de fraude da analista no tema escuro"><br><sub><b>Analista:</b> alertas com risco e motivos (tema escuro)</sub></td>
+    <td width="50%"><img src="docs/imagens/painel-escuro.png" alt="Painel antifraude com gráfico de suspeitas por hora"><br><sub><b>Painel antifraude:</b> suspeitas por hora do dia</sub></td>
+  </tr>
+</table>
+
+O front tem **tema claro e escuro** e funciona no celular.
 
 ## 🏗️ Arquitetura
 
-```
- Front (Parte 6) ──HTTP + JWT──▶ API Java/Spring (porta 8080) ──POST /prever──▶ API Python/FastAPI (porta 8000)
-                                   │  regras de negócio, perfis,                  modelo_fraude.joblib
-                                   │  alertas, emergência                         (Random Forest do notebook)
-                                   ├──▶ Banco: H2 (local) ou PostgreSQL (deploy)
-                                   └──▶ Groq (Spring AI): assistente Elô com ferramentas (@Tool)
-```
-
-Como uma transferência é processada:
-
-1. Regras de negócio (saldo, conta ativa, origem ≠ destino, **Madrugada Protegida**). Se alguma falha → **422** com mensagem clara.
-2. O modelo de ML calcula a probabilidade de fraude. Se for **≥ 0,3**, a transação fica **EM_ANALISE** (**202**), o saldo **não** é movimentado, nasce um **alerta** e a resposta traz os **motivos** em português ("Por que fui barrada?").
-3. A analista confirma a fraude (transação **BLOQUEADA**) ou libera (**APROVADA**, o dinheiro sai). A própria cliente também pode liberar pela Elô ("Foi você?").
-4. Se a API Python estiver fora do ar, a transação **não cai**: fica em análise com o motivo "Análise automática indisponível".
-
----
-
-## 🚀 Como rodar
-
-**Pré-requisitos:** Java 17+ e Python 3.11+.
-
-### 1. Variáveis de ambiente
-
-As chaves ficam **só em variáveis de ambiente** (veja `.env.example`). No PowerShell, para a sessão atual:
-
-```powershell
-$env:JWT_SECRET="um-texto-aleatorio-com-pelo-menos-32-caracteres"   # obrigatório
-$env:GROQ_API_KEY="sua-chave-do-groq"                              # opcional: sem ela a Elô responde uma mensagem amigável
+```mermaid
+flowchart LR
+    F["Front<br/>React + Vite"] -- "HTTP + JWT" --> A["API do banco<br/>Java · Spring Boot"]
+    A -- "POST /prever" --> M["API do modelo<br/>Python · FastAPI"]
+    M --- J[("modelo_fraude.joblib<br/>Random Forest")]
+    A --- D[("Banco de dados<br/>H2 · PostgreSQL")]
+    A -- "Spring AI" --> G["Groq<br/>assistente Elô"]
+    G -. "@Tool" .-> A
 ```
 
-| Variável | Para quê | Padrão |
-|----------|----------|--------|
-| `JWT_SECRET` | Assinar os tokens de login (32+ caracteres) | **obrigatória** |
-| `GROQ_API_KEY` | Assistente Elô | vazia (Elô avisa que está sem chave) |
-| `ML_API_URL` | Endereço da API Python | `http://localhost:8000` |
-| `CORS_ORIGENS` | Endereços do front liberados | `http://localhost:5173,...` |
-| `APP_FUSO_HORARIO` | Fuso da Madrugada Protegida | `America/Sao_Paulo` |
-| `SPRING_PROFILES_ACTIVE` | `postgres` para usar PostgreSQL | H2 em memória |
-| `DB_URL` ou `DB_HOST`/`DB_PORT`/`DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL | `localhost:5432/bancoelas` |
+A API Java segue as camadas **model → repository → service → controller**, com DTOs na entrada e na saída e um `GlobalExceptionHandler` que transforma qualquer erro numa resposta clara no mesmo formato (`mensagem`, `status`, `campos`).
 
-### 2. API do modelo de ML (Python)
+### Como uma transferência é analisada
 
-```powershell
-cd ml\api
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-uvicorn main:app --port 8000
+```mermaid
+sequenceDiagram
+    actor C as Cliente
+    participant API as API do banco
+    participant ML as API do modelo
+    actor AN as Analista
+    C->>API: Pix de R$ 4.680 às 2h15
+    API->>API: Regras de negócio (saldo, conta ativa, Madrugada Protegida)
+    API->>ML: Dados da transação
+    ML-->>API: Probabilidade de fraude: 0,48
+    API-->>C: 202 · EM_ANALISE + motivos ("Por que fui barrada?")
+    Note over API: Saldo não é movimentado e um alerta é criado
+    alt Analista ou a própria cliente (pela Elô) confirma
+        AN->>API: Liberar
+        API-->>C: APROVADA · o dinheiro sai
+    else É golpe
+        AN->>API: Confirmar fraude
+        API-->>C: BLOQUEADA · nenhum valor sai
+    end
 ```
 
-Teste em http://localhost:8000/docs (`GET /saude` devolve `{"status": "ok"}`).
+Se a API do modelo estiver fora do ar, a transferência **não é aprovada às cegas**: fica em análise com o motivo "Análise automática indisponível".
 
-### 3. API do banco (Java)
+## 📏 Regras de negócio
 
-Em outro terminal (com as variáveis do passo 1):
+| # | Regra | Resposta |
+|:-:|---|:-:|
+| 1 | Duas contas não podem ter o mesmo número | 422 |
+| 2 | Conta só pode ser encerrada com saldo zerado | 422 |
+| 3 | Conta encerrada não muda mais de status | 422 |
+| 4 | Valor da transação deve ser maior que zero | 400 |
+| 5 | Saque ou transferência não pode ser maior que o saldo | 422 |
+| 6 | Conta de origem e de destino não podem ser a mesma | 422 |
+| 7 | Conta bloqueada ou encerrada não movimenta dinheiro | 422 |
+| 8 | CPF da cliente é único | 422 |
+| 9 | Cliente precisa ter 18 anos ou mais | 422 |
+| 10 | **Madrugada Protegida:** Pix entre 0h e 4h não pode passar do limite noturno da conta | 422 |
+| 11 | Transferência com risco de fraude ≥ 30% fica em análise e **não movimenta o saldo** | 202 |
+| 12 | Alerta já analisado não pode ser analisado de novo | 422 |
+| 13 | Só analista ou admin decide sobre alertas | 403 |
+| 14 | **Emergência:** a conta é bloqueada e as transações em análise também | 200 |
 
-```powershell
-cd backend
-.\mvnw.cmd spring-boot:run
-```
+Todas têm teste automatizado. Dado inválido ou regra quebrada **nunca** devolve um erro 500 genérico.
 
-- Swagger: http://localhost:8080/swagger-ui.html (faça login em `/api/auth/login` e cole o token no botão **Authorize**)
-- Console do banco (H2): http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:bancoelas`, usuário `sa`)
-- Testes: `.\mvnw.cmd test` (não precisam do Python nem do Groq: os dois são "mockados")
+## 🔎 Modelo de Machine Learning
 
-### 4. Front
+O modelo foi treinado pela equipe no notebook [`ml/projeto.ipynb`](ml/projeto.ipynb), com a base `transacoes_equipe_07.csv`: cerca de 1.300 transações simuladas de maio a outubro de 2026, das quais só **~4% são fraudes**.
 
-Parte 6. A API já libera CORS para `http://localhost:5173`, `http://localhost:3000` e `http://127.0.0.1:5500`. Os JSONs estão em [`docs/CONTRATO-API.md`](docs/CONTRATO-API.md).
+| Etapa | O que foi feito |
+|---|---|
+| 1. Limpeza | Tratamento de vazios, grafias diferentes, duplicadas e valores impossíveis, reunido na função `limpar(df)` |
+| 2. Investigação | Taxa de fraude por coluna e criação da coluna **hora do dia**, que revelou o golpe de madrugada |
+| 3. Primeiro modelo | `DummyClassifier` como base e árvore de decisão (`max_depth=4`) com as regras aprendidas |
+| 4. Comparação | Validação cruzada estratificada (5 folds): árvore × floresta aleatória, com e sem a coluna `hora` |
+| 5. Entrega | Modelo final salvo em `modelo_fraude.joblib` e `colunas.joblib`, servido pela API em [`ml/api`](ml/api) |
 
-### 👩 Usuárias de teste (criadas ao subir com o banco vazio)
+| Modelo | F1-Score (validação cruzada) |
+|---|:-:|
+| Árvore de decisão, com `hora` | 0,742 |
+| Árvore de decisão, sem `hora` | 0,797 |
+| **Floresta aleatória, com `hora`** | **0,813** |
+| Floresta aleatória, sem `hora` | 0,813 |
 
-| Email | Senha | Perfil | Conta |
-|-------|-------|--------|-------|
-| `maria@bancoelas.com` | `cliente123` | CLIENTE | `10001-1` (68 anos, limite noturno R$ 5.000) |
-| `ana@bancoelas.com` | `cliente123` | CLIENTE | `10002-2` (limite noturno padrão R$ 1.000) |
-| `analista@bancoelas.com` | `analista123` | ANALISTA | painel de alertas |
-| `admin@bancoelas.com` | `admin123` | ADMIN | tudo |
+**Modelo escolhido: floresta aleatória.** Teve o melhor F1 e se manteve estável. Como as fraudes são raras, a acurácia não serve de métrica; usamos F1, precisão e recall. Em produção, o limiar de decisão é **0,3** em vez de 0,5, para pegar mais golpes, e o notebook mostra esse compromisso com probabilidades *out-of-fold*.
 
-### 🎬 Roteiro da demonstração
+Os **motivos** mostrados à cliente vêm das regras que a árvore aprendeu (`export_text`): madrugada, conta de destino nova, primeiro envio para o destino e valor alto em relação ao saldo.
 
-1. **Simular golpe:** `POST /api/demo/simular-golpe` (sem login). Cria um Pix às 2h15 da conta da Maria para uma conta criada agora, com 90% do saldo, categoria "família" (golpe do falso parente). O modelo devolve **0,48**, a transação fica **EM_ANALISE** e a resposta mostra os 4 motivos.
-2. **Painel da analista:** login como `analista@bancoelas.com` → `GET /api/alertas?status=PENDENTE` → `POST /api/alertas/{id}/confirmar` ou `/liberar`.
-3. **Elô ("Foi você?"):** login como Maria → `POST /api/chat` perguntando "por que minha transferência ficou em análise?". A Elô consulta a transação, explica os motivos e pergunta se foi ela.
-4. **Estou sofrendo um golpe:** `POST /api/contas/1/emergencia` como Maria → conta e transações em análise **BLOQUEADAS** + próximos passos (B.O., MED do Pix em até 80 dias).
-5. **Madrugada Protegida:** entre 0h e 4h, um Pix acima do limite devolve **422**: "Por segurança, Pix de madrugada está limitado a R$ 1.000,00...". O limite é ajustado em `PATCH /api/contas/{id}/limite-noturno`.
-
-### ☁️ Deploy
-
-O arquivo [`render.yaml`](render.yaml) descreve o deploy no Render (API Java + API Python + PostgreSQL), com um `Dockerfile` em `backend/` e outro em `ml/`. Depois do primeiro deploy, preencha `ML_API_URL`, `GROQ_API_KEY` e `CORS_ORIGENS` no painel do serviço `bancoelas-api`.
-
----
-
-## ⚙️ Como rodar o notebook de ML
-
-**Pré-requisitos:** Python 3.11 ou superior e VS Code com as extensões *Python* e *Jupyter*. Se preferir, use o Jupyter Lab.
-
-```powershell
-# 1. Clonar o repositório
-git clone https://github.com/JuniaBS/banco-elas.git
-cd banco-elas
-
-# 2. Criar e ativar o ambiente virtual
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-
-# 3. Instalar as dependências
-pip install -r requirements.txt
-```
-
-> 💡 Se o `pip` der erro de certificado (`CERTIFICATE_VERIFY_FAILED`), use:
-> `pip install --use-feature=truststore -r requirements.txt`
-
-**4.** Abra a pasta raiz do projeto no VS Code, abra `ml/projeto.ipynb`, clique em **Select Kernel** (canto superior direito) e escolha o `.venv`.
-
-**5.** Rode tudo com **Restart → Run All**. O notebook deve rodar do começo ao fim sem erros.
-
----
-
-## 🧭 Etapas do notebook
-
-| Parte | Etapa | O que é feito |
-|:-----:|-------|---------------|
-| 1 | **Limpar a casa** | Encontrar e tratar as 5 sujeiras (vazios indevidos, grafia bagunçada, duplicadas e valores impossíveis). Cada decisão é explicada numa célula de texto. Tudo fica reunido na função `limpar(df)`. |
-| 2 | **Investigar o golpe** | Taxa geral de fraude, `groupby` em várias colunas e criação da coluna `hora` para revelar o padrão. |
-| 3 | **Primeiro modelo** | `DummyClassifier` como base de comparação e `DecisionTreeClassifier(max_depth=4)`, com regras (`export_text`), matriz de confusão e `classification_report`. |
-| 4 | **Comparar modelos** | Validação cruzada (5 folds estratificados) entre Árvore e Floresta Aleatória, mais o teste **com e sem** a coluna nova. |
-| 5 | **Salvar e prever** | Treino com 100% dos dados, salvamento de `modelo_fraude.joblib` e `colunas.joblib`, e função `prever(transacao)` testada com transações de exemplo. |
-
----
-
-## 🗂️ Dicionário de dados
+<details>
+<summary><strong>Dicionário de dados</strong></summary>
 
 | Coluna | Descrição |
-|--------|-----------|
+|---|---|
 | `id_transacao` | Identificador único da operação |
 | `data_hora` | Data e horário da transação |
 | `conta_origem` | Conta da cliente que fez a operação |
@@ -214,85 +161,201 @@ pip install -r requirements.txt
 | `saldo_antes` | Saldo antes da operação |
 | `conta_destino` | Conta que recebeu (vazia se não for transferência) |
 | `destino_novo` | `sim` se a cliente nunca transferiu para essa conta |
-| `idade_conta_destino_dias` | Idade da conta de destino em dias (vazia ➜ preenchida com `-1`) |
+| `idade_conta_destino_dias` | Idade da conta de destino em dias (vazia ➜ `-1`) |
 | `transacoes_24h` | Nº de operações da conta nas últimas 24h |
 | **`suspeita`** 🎯 | **Alvo:** `1` = fraude, `0` = normal |
-| `hora` ✨ | **Coluna criada pela equipe:** hora do dia (0–23) |
+| `hora` ✨ | **Criada pela equipe:** hora do dia (0–23) |
 
----
+</details>
 
-## 📊 Resultados
+## 💬 Elô, a assistente virtual
 
-| Modelo | F1-Score (CV) |
-|--------|:--------------:|
-| Árvore de Decisão **com** `hora` | 0,742 |
-| Árvore de Decisão **sem** `hora` | 0,797 |
-| Floresta Aleatória **com** `hora` | 0,813 |
-| Floresta Aleatória **sem** `hora` | 0,813 |
+Chat feito com **Spring AI** e o modelo `openai/gpt-oss-120b` no **Groq**.
 
-**Modelo escolhido:** Floresta Aleatória.
+- **Personalidade:** acolhedora, calma e didática. Especialista em golpes bancários, nunca pede senha ou código e orienta B.O. e MED do Pix em até 80 dias.
+- **Memória:** lembra a conversa. A memória é separada por usuária, então ninguém lê a conversa de outra pessoa.
+- **Ferramentas (`@Tool`):** consulta os dados reais de quem está logada, e só dela:
 
-**Justificativa:** apresentou o melhor F1-Score na validação cruzada e manteve o mesmo desempenho com ou sem a variável `hora`.
+| Ferramenta | O que faz |
+|---|---|
+| `minhasContas` · `consultarConta` | Contas, saldo e limite noturno |
+| `consultarTransacao` · `transacoesEmAnalise` | Transações e os motivos da retenção |
+| `listarAlertasDaConta` | Alertas de fraude da conta |
+| `confirmarTransacaoPelaCliente` | **"Foi você?":** se a cliente diz que sim, libera a transação |
+| `acionarEmergencia` | Se ela não reconhece a transação, bloqueia a conta (com confirmação) |
 
-Além da validação com o limiar padrão de 0,5, o notebook calcula novamente as métricas da Floresta usando probabilidades out-of-fold e o limiar de 0,3, que é o mesmo adotado no deploy. Essa análise permite comparar o modelo no cenário real de uso e mostra o compromisso entre detectar mais fraudes e gerar mais alertas falsos.
+## 🔐 Segurança e perfis
 
----
+Login com **JWT** e senhas com **BCrypt**. Cada rota verifica o perfil, e a cliente só enxerga e movimenta as próprias contas.
 
-## 🔮 Como usar o modelo salvo
+| Ação | Cliente | Analista | Admin |
+|---|:-:|:-:|:-:|
+| Ver contas e transações | só as suas | todas | todas |
+| Fazer transações, ajustar o limite noturno, acionar a emergência | só nas suas | — | ✅ |
+| Analisar alertas (confirmar ou liberar) | — | ✅ | ✅ |
+| Bloquear e desbloquear contas | — | ✅ | ✅ |
+| Abrir e encerrar contas | — | — | ✅ |
+| Conversar com a Elô | ✅ | ✅ | ✅ |
 
-Depois de executar o notebook até a Parte 5 a partir da pasta raiz, os artefatos estarão em `ml/modelo_fraude.joblib` e `ml/colunas.joblib`. A função `prever` é criada no próprio notebook e recebe os dados de uma nova transação.
+Endpoints e exemplos de JSON: [`docs/CONTRATO-API.md`](docs/CONTRATO-API.md) e o **Swagger** em `/swagger-ui.html`.
 
-```python
-import joblib
-import pandas as pd
+## 🚀 Como rodar
 
-modelo = joblib.load("ml/modelo_fraude.joblib")
-colunas = joblib.load("ml/colunas.joblib")
+**Pré-requisitos:** Java 17+, Python 3.11+ e Node.js 20+.
 
-# No notebook, use a função prever() depois de executar as células da Parte 5:
-# resultado = prever(transacao, limiar=0.3)
-# print(resultado)
+### 1. Configuração
+
+Copie `.env.example` para `.env`, na raiz do projeto, e preencha. O backend lê esse arquivo sozinho, e ele **nunca vai para o GitHub** (está no `.gitignore`).
+
+| Variável | Para quê | Padrão |
+|---|---|---|
+| `JWT_SECRET` | Assinar os tokens de login (32+ caracteres) | **obrigatória** |
+| `GROQ_API_KEY` | Assistente Elô ([crie aqui](https://console.groq.com/keys)) | sem ela, a Elô avisa que está sem chave |
+| `GROQ_MODELO` | Modelo do Groq | `openai/gpt-oss-120b` |
+| `ML_API_URL` | Endereço da API do modelo | `http://localhost:8000` |
+| `CORS_ORIGENS` | Endereços do front liberados | `http://localhost:5173` |
+| `APP_FUSO_HORARIO` | Fuso da Madrugada Protegida | `America/Sao_Paulo` |
+| `SPRING_PROFILES_ACTIVE` | `postgres` para usar PostgreSQL | H2 em memória |
+| `DB_URL` ou `DB_HOST`/`DB_PORT`/`DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL | `localhost:5432/bancoelas` |
+
+As mesmas variáveis também podem ser definidas no sistema; nesse caso, elas valem por cima do `.env`.
+
+### 2. API do modelo (Python)
+
+```powershell
+cd ml\api
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn main:app --port 8000
 ```
 
----
+### 3. API do banco (Java)
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
+
+- Swagger: http://localhost:8080/swagger-ui.html (faça login em `/api/auth/login` e cole o token em **Authorize**)
+- Console do H2: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:bancoelas`, usuário `sa`)
+
+### 4. Front
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Abra http://localhost:5173 e entre pelos botões de **acesso rápido**. Para usar outro backend, crie `frontend/.env` com `VITE_API_URL=https://sua-api`.
+
+### Usuárias de teste
+
+Criadas automaticamente quando o banco está vazio:
+
+| E-mail | Senha | Perfil | Conta |
+|---|---|---|---|
+| `maria@bancoelas.com` | `cliente123` | Cliente | `10001-1` (limite noturno R$ 5.000) |
+| `ana@bancoelas.com` | `cliente123` | Cliente | `10002-2` (limite noturno R$ 1.000) |
+| `analista@bancoelas.com` | `analista123` | Analista | painel de alertas |
+| `admin@bancoelas.com` | `admin123` | Admin | tudo |
+
+<details>
+<summary><strong>Rodar o notebook de ML</strong></summary>
+
+```powershell
+git clone https://github.com/JuniaBS/detector-fraudes-banco-elas.git
+cd detector-fraudes-banco-elas
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+Abra `ml/projeto.ipynb` no VS Code (extensões *Python* e *Jupyter*), escolha o `.venv` em **Select Kernel** e rode **Restart → Run All**.
+
+> Se o `pip` der erro de certificado (`CERTIFICATE_VERIFY_FAILED`), use `pip install --use-feature=truststore -r requirements.txt`.
+
+</details>
+
+## 🧪 Testes
+
+```powershell
+cd backend
+.\mvnw.cmd test
+```
+
+São **72 testes** (JUnit 5 e Mockito): todas as regras de negócio, o cálculo dos motivos, a integração com a API do modelo (inclusive fora do ar), JWT, as ferramentas da Elô e um teste de ponta a ponta (login → transação suspeita → alerta → liberação). Os testes não precisam do Python nem do Groq.
+
+## ☁️ Deploy
+
+O [`render.yaml`](render.yaml) descreve o deploy no Render: front estático, API Java e API do modelo (cada uma com seu `Dockerfile`) e PostgreSQL. Depois do primeiro deploy, preencha no painel:
+
+- `bancoelas-api`: `ML_API_URL`, `GROQ_API_KEY` e `CORS_ORIGENS`;
+- `bancoelas-front`: `VITE_API_URL` e faça um novo deploy do front.
 
 ## 🛠️ Tecnologias
 
-**Backend (API do banco)**
+| Camada | Tecnologias |
+|---|---|
+| **API do banco** | Java 17 · Spring Boot 4 · Spring Data JPA · Spring Security · JWT · Bean Validation · Maven |
+| **Assistente** | Spring AI 2 · Groq (`openai/gpt-oss-120b`) |
+| **Machine Learning** | Python · pandas · scikit-learn · Matplotlib · seaborn · Jupyter · joblib · FastAPI |
+| **Front** | React 19 · Vite |
+| **Banco de dados** | H2 (desenvolvimento) · PostgreSQL (deploy) |
+| **Qualidade e documentação** | JUnit 5 · Mockito · ESLint · Swagger (springdoc) |
+| **Infraestrutura** | Docker · Render · Git e GitHub |
 
-![Java](https://img.shields.io/badge/Java_17+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring_Boot_4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
-![Spring Data JPA](https://img.shields.io/badge/Spring_Data_JPA-6DB33F?style=for-the-badge&logo=spring&logoColor=white)
-![Spring Security](https://img.shields.io/badge/Spring_Security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white)
-![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
-![Maven](https://img.shields.io/badge/Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
-![JUnit](https://img.shields.io/badge/JUnit_5-25A162?style=for-the-badge&logo=junit5&logoColor=white)
-![Swagger](https://img.shields.io/badge/Swagger-85EA2D?style=for-the-badge&logo=swagger&logoColor=black)
+<details>
+<summary><strong>Estrutura do repositório</strong></summary>
 
-**Banco de dados**
+```
+.
+├── backend/                  API Java/Spring Boot
+│   └── src/main/java/br/com/bancoelas/
+│       ├── model/            Entidades JPA
+│       ├── dto/              Entrada e saída da API
+│       ├── repository/       Acesso ao banco
+│       ├── service/          Regras de negócio, análise de fraude e Elô
+│       ├── controller/       Endpoints REST
+│       ├── exception/        Tratamento de erros
+│       └── config/           Segurança, JWT, CORS, Swagger e dados iniciais
+├── frontend/                 Front React + Vite (telas, componentes e tema)
+├── ml/
+│   ├── projeto.ipynb         Notebook: limpeza → investigação → modelos
+│   ├── transacoes_equipe_07.csv
+│   ├── modelo_fraude.joblib  Modelo treinado
+│   ├── colunas.joblib        Colunas usadas pelo modelo
+│   └── api/                  API FastAPI que serve o modelo (POST /prever)
+├── docs/
+│   ├── CONTRATO-API.md       Endpoints e JSONs
+│   ├── PLANO.md              Divisão do trabalho e andamento
+│   └── imagens/              Prints do sistema
+├── .env.example              Modelo das variáveis de ambiente
+├── render.yaml               Deploy no Render
+└── CONTRIBUTING.md           Fluxo de Git e padrões de código
+```
 
-![H2](https://img.shields.io/badge/H2-1F5DA8?style=for-the-badge)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+</details>
 
-**Assistente virtual (IA generativa)**
+## ✅ Requisitos do projeto
 
-![Spring AI](https://img.shields.io/badge/Spring_AI-6DB33F?style=for-the-badge&logo=spring&logoColor=white)
-![Groq](https://img.shields.io/badge/Groq-F55036?style=for-the-badge)
+| Requisito | Onde está |
+|---|---|
+| API Java/Spring em camadas | [`backend/`](backend/src/main/java/br/com/bancoelas): model, dto, repository, service, controller |
+| 2+ entidades com JPA | 5 entidades: `Cliente`, `Conta`, `Transacao`, `AlertaFraude`, `Usuario` |
+| Erros com mensagem clara | `GlobalExceptionHandler`: 400, 401, 403, 404, 409 e 422 no mesmo formato |
+| Assistente com Spring AI, personalidade e memória | [Elô](#-elô-a-assistente-virtual) |
+| Modelo de ML em Python na pasta `ml/` | [`ml/projeto.ipynb`](ml/projeto.ipynb) + `.joblib` |
+| Nenhuma chave no GitHub | `.env` no `.gitignore`; chaves só em variáveis de ambiente |
+| 5+ regras de negócio | [14 regras](#-regras-de-negócio) |
+| ⭐ Login JWT · perfis e permissões | [Segurança e perfis](#-segurança-e-perfis) |
+| ⭐ Testes unitários | [72 testes](#-testes) |
+| ⭐ Front | [`frontend/`](frontend) |
+| ⭐ Ferramentas na assistente (`@Tool`) | 7 ferramentas da Elô |
+| ⭐ Swagger | `/swagger-ui.html` |
+| ⭐ Deploy | [`render.yaml`](render.yaml) |
 
-**Machine Learning (detector de fraudes)**
+---
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![pandas](https://img.shields.io/badge/pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
-![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![joblib](https://img.shields.io/badge/joblib-4B8BBE?style=for-the-badge)
-![Matplotlib](https://img.shields.io/badge/Matplotlib-11557C?style=for-the-badge)
-![seaborn](https://img.shields.io/badge/seaborn-4C72B0?style=for-the-badge)
-![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
-
-**Ferramentas**
-
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
-
-> O front ainda será definido pela Parte 6; quando a tecnologia for escolhida, acrescente o selo aqui.
+<sub>Projeto final da equipe 3 · 2026</sub>
