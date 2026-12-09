@@ -45,8 +45,11 @@ As fraudes se concentram durante a madrugada, principalmente entre 0h e 4h, com 
 │   │   ├── controller/            # Endpoints REST
 │   │   ├── exception/             # Tratamento de erros
 │   │   └── config/                # Swagger, CORS, dados iniciais
+│   ├── Dockerfile                 # Imagem para o deploy
 │   └── mvnw / mvnw.cmd            # Maven Wrapper (não precisa instalar o Maven)
 ├── ml/
+│   ├── api/                       # API FastAPI do modelo (POST /prever) + requirements.txt
+│   ├── Dockerfile                 # Imagem da API do modelo para o deploy
 │   ├── projeto.ipynb              # Notebook com todas as etapas (limpeza → modelo → previsão)
 │   ├── transacoes_equipe_07.csv   # Base de dados da equipe
 │   ├── modelo_fraude.joblib       # Modelo treinado (gerado na Parte 5)
@@ -56,28 +59,104 @@ As fraudes se concentram durante a madrugada, principalmente entre 0h e 4h, com 
 │   └── CONTRATO-API.md            # Endpoints e JSONs combinados com o front
 ├── CONTRIBUTING.md                # Como rodar, fluxo do Git e padrão de código
 ├── .env.example                   # Variáveis de ambiente (copiar para .env)
-├── requirements.txt               # Bibliotecas Python e versões usadas
+├── render.yaml                    # Deploy no Render (backend + ML + PostgreSQL)
+├── requirements.txt               # Bibliotecas Python do notebook
 └── README.md
 ```
 
 ---
 
-## 🚀 Como rodar a API do banco
+## 🏗️ Arquitetura
 
-**Pré-requisito:** Java 17 ou superior.
+```
+ Front (Parte 6) ──HTTP + JWT──▶ API Java/Spring (porta 8080) ──POST /prever──▶ API Python/FastAPI (porta 8000)
+                                   │  regras de negócio, perfis,                  modelo_fraude.joblib
+                                   │  alertas, emergência                         (Random Forest do notebook)
+                                   ├──▶ Banco: H2 (local) ou PostgreSQL (deploy)
+                                   └──▶ Groq (Spring AI): assistente Elô com ferramentas (@Tool)
+```
+
+Como uma transferência é processada:
+
+1. Regras de negócio (saldo, conta ativa, origem ≠ destino, **Madrugada Protegida**). Se alguma falha → **422** com mensagem clara.
+2. O modelo de ML calcula a probabilidade de fraude. Se for **≥ 0,3**, a transação fica **EM_ANALISE** (**202**), o saldo **não** é movimentado, nasce um **alerta** e a resposta traz os **motivos** em português ("Por que fui barrada?").
+3. A analista confirma a fraude (transação **BLOQUEADA**) ou libera (**APROVADA**, o dinheiro sai). A própria cliente também pode liberar pela Elô ("Foi você?").
+4. Se a API Python estiver fora do ar, a transação **não cai**: fica em análise com o motivo "Análise automática indisponível".
+
+---
+
+## 🚀 Como rodar
+
+**Pré-requisitos:** Java 17+ e Python 3.11+.
+
+### 1. Variáveis de ambiente
+
+As chaves ficam **só em variáveis de ambiente** (veja `.env.example`). No PowerShell, para a sessão atual:
 
 ```powershell
-git clone https://github.com/JuniaBS/banco-elas.git
-cd banco-elasackend
+$env:JWT_SECRET="um-texto-aleatorio-com-pelo-menos-32-caracteres"   # obrigatório
+$env:GROQ_API_KEY="sua-chave-do-groq"                              # opcional: sem ela a Elô responde uma mensagem amigável
+```
+
+| Variável | Para quê | Padrão |
+|----------|----------|--------|
+| `JWT_SECRET` | Assinar os tokens de login (32+ caracteres) | **obrigatória** |
+| `GROQ_API_KEY` | Assistente Elô | vazia (Elô avisa que está sem chave) |
+| `ML_API_URL` | Endereço da API Python | `http://localhost:8000` |
+| `CORS_ORIGENS` | Endereços do front liberados | `http://localhost:5173,...` |
+| `APP_FUSO_HORARIO` | Fuso da Madrugada Protegida | `America/Sao_Paulo` |
+| `SPRING_PROFILES_ACTIVE` | `postgres` para usar PostgreSQL | H2 em memória |
+| `DB_URL` ou `DB_HOST`/`DB_PORT`/`DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL | `localhost:5432/bancoelas` |
+
+### 2. API do modelo de ML (Python)
+
+```powershell
+cd ml\api
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+uvicorn main:app --port 8000
+```
+
+Teste em http://localhost:8000/docs (`GET /saude` devolve `{"status": "ok"}`).
+
+### 3. API do banco (Java)
+
+Em outro terminal (com as variáveis do passo 1):
+
+```powershell
+cd backend
 .\mvnw.cmd spring-boot:run
 ```
 
-- Swagger: http://localhost:8080/swagger-ui.html
-- Console do banco (H2): http://localhost:8080/h2-console
-- Testes: `.\mvnw.cmd test`
+- Swagger: http://localhost:8080/swagger-ui.html (faça login em `/api/auth/login` e cole o token no botão **Authorize**)
+- Console do banco (H2): http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:bancoelas`, usuário `sa`)
+- Testes: `.\mvnw.cmd test` (não precisam do Python nem do Groq: os dois são "mockados")
 
-As chaves (Groq, JWT) ficam **só em variáveis de ambiente**: veja `.env.example`.
-Detalhes em [`CONTRIBUTING.md`](CONTRIBUTING.md) e o andamento em [`docs/PLANO.md`](docs/PLANO.md).
+### 4. Front
+
+Parte 6. A API já libera CORS para `http://localhost:5173`, `http://localhost:3000` e `http://127.0.0.1:5500`. Os JSONs estão em [`docs/CONTRATO-API.md`](docs/CONTRATO-API.md).
+
+### 👩 Usuárias de teste (criadas ao subir com o banco vazio)
+
+| Email | Senha | Perfil | Conta |
+|-------|-------|--------|-------|
+| `maria@bancoelas.com` | `cliente123` | CLIENTE | `10001-1` (68 anos, limite noturno R$ 5.000) |
+| `ana@bancoelas.com` | `cliente123` | CLIENTE | `10002-2` (limite noturno padrão R$ 1.000) |
+| `analista@bancoelas.com` | `analista123` | ANALISTA | painel de alertas |
+| `admin@bancoelas.com` | `admin123` | ADMIN | tudo |
+
+### 🎬 Roteiro da demonstração
+
+1. **Simular golpe:** `POST /api/demo/simular-golpe` (sem login). Cria um Pix às 2h15 da conta da Maria para uma conta criada agora, com 90% do saldo, categoria "família" (golpe do falso parente). O modelo devolve **0,48**, a transação fica **EM_ANALISE** e a resposta mostra os 4 motivos.
+2. **Painel da analista:** login como `analista@bancoelas.com` → `GET /api/alertas?status=PENDENTE` → `POST /api/alertas/{id}/confirmar` ou `/liberar`.
+3. **Elô ("Foi você?"):** login como Maria → `POST /api/chat` perguntando "por que minha transferência ficou em análise?". A Elô consulta a transação, explica os motivos e pergunta se foi ela.
+4. **Estou sofrendo um golpe:** `POST /api/contas/1/emergencia` como Maria → conta e transações em análise **BLOQUEADAS** + próximos passos (B.O., MED do Pix em até 80 dias).
+5. **Madrugada Protegida:** entre 0h e 4h, um Pix acima do limite devolve **422**: "Por segurança, Pix de madrugada está limitado a R$ 1.000,00...". O limite é ajustado em `PATCH /api/contas/{id}/limite-noturno`.
+
+### ☁️ Deploy
+
+O arquivo [`render.yaml`](render.yaml) descreve o deploy no Render (API Java + API Python + PostgreSQL), com um `Dockerfile` em `backend/` e outro em `ml/`. Depois do primeiro deploy, preencha `ML_API_URL`, `GROQ_API_KEY` e `CORS_ORIGENS` no painel do serviço `bancoelas-api`.
 
 ---
 
