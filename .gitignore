@@ -27,3 +27,7 @@ dist/
 
 # Enunciado do projeto
 *.pdf
+
+# Capas geradas para vídeos
+docs/capa-youtube-banco-elas.png
+docs/capa-youtube-banco-elas-paleta-site.png

@@ -6,6 +6,10 @@
 
 ![Transação retida com a explicação "Por que fui barrada?"](docs/imagens/por-que-fui-barrada.png)
 
+| 🎬 Vídeo de demonstração | 🌐 Sistema online |
+|:---:|:---:|
+| [Assistir à demonstração no YouTube](https://www.youtube.com/watch?v=zgAnfxKNvjQ) | _link em breve_ |
+
 <details>
 <summary><strong>Sumário</strong></summary>
 
