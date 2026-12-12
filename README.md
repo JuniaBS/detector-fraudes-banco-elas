@@ -6,11 +6,12 @@
 
 ![Transação retida com a explicação "Por que fui barrada?"](docs/imagens/por-que-fui-barrada.png)
 
-| 🎬 Vídeo de demonstração | 🌐 Sistema online |
-|:---:|:---:|
-| [Assistir à demonstração no YouTube](https://www.youtube.com/watch?v=zgAnfxKNvjQ) | [Acessar o Banco Elas](https://bancoelas-front.onrender.com) |
-
-> O sistema roda no plano gratuito do Render: se estiver parado, o primeiro acesso pode levar até 1 minuto para carregar.
+<p align="center">
+  <a href="https://bancoelas-front.onrender.com"><img alt="Acessar o sistema online" src="https://img.shields.io/badge/Acessar_o_sistema-online-fed83b?style=for-the-badge&logo=render&logoColor=fed83b&labelColor=0f1b1b"></a>
+  &nbsp;
+  <a href="https://www.youtube.com/watch?v=zgAnfxKNvjQ"><img alt="Assistir à demonstração no YouTube" src="https://img.shields.io/badge/Ver_a_demonstra%C3%A7%C3%A3o-YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white&labelColor=0f1b1b"></a>
+</p>
+<p align="center"><sub>Plano gratuito do Render: se o sistema estiver parado, o primeiro acesso pode levar até 1 minuto.</sub></p>
 
 <details>
 <summary><strong>Sumário</strong></summary>
