@@ -6,9 +6,11 @@
 
 ![Transação retida com a explicação "Por que fui barrada?"](docs/imagens/por-que-fui-barrada.png)
 
-| 🎬 Vídeo de demonstração |
-|:---:|
-| [Assistir à demonstração no YouTube](https://www.youtube.com/watch?v=zgAnfxKNvjQ) |
+| 🎬 Vídeo de demonstração | 🌐 Sistema online |
+|:---:|:---:|
+| [Assistir à demonstração no YouTube](https://www.youtube.com/watch?v=zgAnfxKNvjQ) | [Acessar o Banco Elas](https://bancoelas-front.onrender.com) |
+
+> O sistema roda no plano gratuito do Render: se estiver parado, o primeiro acesso pode levar até 1 minuto para carregar.
 
 <details>
 <summary><strong>Sumário</strong></summary>

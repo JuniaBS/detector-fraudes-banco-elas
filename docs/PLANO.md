@@ -49,7 +49,7 @@ e as outras 5 podem começar **ao mesmo tempo**, seguindo os "contratos" deste d
 | Perfis e permissões | P5 | ✅ |
 | Ferramentas na assistente (`@Tool`) | P4 | ✅ |
 | Front | P6 | ✅ React + Vite: todas as telas ligadas na API real |
-| Deploy | P1 | 🟡 arquivos prontos (front, backend, ML), falta publicar |
+| Deploy | P1 | ✅ publicado no Render: https://bancoelas-front.onrender.com |
 
 ### 💡 Plus (nosso diferencial)
 
@@ -225,7 +225,7 @@ Estão em [`CONTRATO-API.md`](CONTRATO-API.md). Mudou um campo? **Atualize o con
 - [x] README final: tema, arquitetura, como rodar backend + ML + front, variáveis de ambiente
 
 **⭐ Bônus**
-- [ ] Deploy (backend + API Python + PostgreSQL; ex.: Render ou Railway) · arquivos prontos (`render.yaml` + `Dockerfile`s), falta publicar
+- [x] Deploy (front + backend + API Python + PostgreSQL) no Render via `render.yaml`: https://bancoelas-front.onrender.com
 
 **💡 Plus**
 - [x] `POST /api/demo/simular-golpe`: cria uma transação típica do golpe (Pix de madrugada, conta destino nova, valor alto) para a demonstração não depender da sorte
